@@ -117,6 +117,11 @@ for g in $(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]$' ~/.config/plasmashellrc 
 done
 # Tatakai (si está instalado): transparente, esquinas y barra de desplazamiento a juego
 [ -f "$HOME/Aplicaciones/Tatakai/Tatakai.AppImage" ] && tema/tatakai/aplicar-tatakai.sh
+# Steam (si Millennium está instalado): tema Tinta. Con Steam abierto no se toca, para no cortar una partida
+if [ -e /usr/lib/millennium/libmillennium_x64.so ]; then
+  if pgrep -x steam >/dev/null; then echo "Steam está abierto: ciérralo y ejecuta tema/steam/aplicar-steam.sh"
+  else tema/steam/aplicar-steam.sh; fi
+fi
 echo tinta > "$P/actual"
 cambiar-escritorio --guardar
 echo "Tinta aplicado."

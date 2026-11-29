@@ -1,0 +1,101 @@
+/* Tinta para el cliente de Steam: se sustituyen las escalas de color del sistema de diseño de Steam. */
+:root, :root:root {
+  /* Neutros (de más oscuro a más claro) */
+  --color-greyneutral-1: #0a090c !important;  --color-greyneutral-2: #0e0d10 !important;
+  --color-greyneutral-3: #110f13 !important;  --color-greyneutral-4: #141216 !important;
+  --color-greyneutral-5: #18161b !important;  --color-greyneutral-6: #1c1a1e !important;
+  --color-greyneutral-7: #221f25 !important;  --color-greyneutral-8: #2a272d !important;
+  --color-greyneutral-9: #3a363d !important;  --color-greyneutral-10: #6f6861 !important;
+  --color-greyneutral-11: #8f877f !important; --color-greyneutral-12: #b9b1a8 !important;
+  /* El azul de Steam pasa a ser el naranja de Tinta */
+  --color-blue-1: #1a0f0b !important;  --color-blue-2: #22130d !important;
+  --color-blue-3: #3a1a0f !important;  --color-blue-4: #4e2112 !important;
+  --color-blue-5: #632915 !important;  --color-blue-6: #7d321a !important;
+  --color-blue-7: #9c4426 !important;  --color-blue-8: #e2582c !important;
+  --color-blue-9: #e86a3f !important;  --color-blue-10: #f08a5d !important;
+  --color-blue-11: #f4a27e !important; --color-blue-12: #fbd9c8 !important;
+  /* Texto crema */
+  --color-text-light-title: #f3efe9 !important;
+  --color-text-light-subtitle: #e6e0d8 !important;
+  --color-text-light-body: #b9b1a8 !important;
+  --color-text-light-description: #a39b93 !important;
+  --color-text-light-note: #6f6861 !important;
+  --color-text-secondary: rgba(243, 239, 233, .5) !important;
+  --text-color: #f3efe9 !important;
+  --text-muted-color: #b9b1a8 !important;
+  --menu-background: #110f13 !important;
+  --sidebar-bg: #141216 !important;
+  --bg-color: #18161b !important;
+  --bg-highlight-color: #2a272d !important;
+  --keycap-bg: #221f25 !important;
+  --virtualmenu-accent: #e2582c !important;
+  --virtualmenu-bg: #18161b !important;
+  --virtualmenu-bg-hover: #4e2112 !important;
+  --virtualmenupointer-color: #e2582c !important;
+  --status-color: #e2582c !important;
+  --left-track-color: #e2582c !important;
+  --multilink-bg: #110f13 !important;
+}
+
+/* Fondo de la ventana (era negro puro) */
+.MillenniumWindow_MainSteamWindow [class*="Wrapper"]:has(> [class*="FocusNavigationRoot"]),
+.SteamUIPopupWindowBody { background-color: #141216; }
+
+/* Barras de Tinta */
+.TopBar, .URLBar, .BottomBar { background: #110f13 !important; }
+
+/* Selección y barras de desplazamiento */
+::selection { background: rgba(226, 88, 44, .35); color: #f3efe9; }
+::-webkit-scrollbar-thumb { background-color: #2a272d !important; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background-color: #3a363d !important; }
+::-webkit-scrollbar-track { background: transparent !important; }
+
+/* Acentos que Steam fija en azul sin usar variables */
+.SuperNavMenu.Selected .MenuButton { color: #e2582c !important; border-bottom-color: #e2582c !important; }
+.AnnouncementsButton.Active { background-color: #e2582c !important; }
+.Alert { background-color: #e2582c !important; color: #fff !important; }
+
+/* ---- Biblioteca ---- */
+.LibraryHome, .UpdatesContainer, .AppDetailsTransitionGroup,
+.Container:has(> * .LibraryHome), .Container:has(> .AppDetailsMain) { background: #141216 !important; }
+.Container:has(.ReactVirtualized__List) { background: #18161b !important; }
+.GameListHomeAndSearch, .URLBarReplacement { background: #110f13 !important; }
+.LibraryWindowDivider { background: #0e0d10 !important; }
+.Bar.Selected { background: #2a272d !important; }
+.CollectionButton, .AdvancedSearchPane { background: #221f25 !important; }
+.Collection.NewCollection { background: rgba(28, 26, 30, .95) !important; }
+.FocusBar { background-image: linear-gradient(to right, transparent 10%, rgba(226, 88, 44, .33) 50%, transparent 90%) !important; }
+.FilterBucketLabel { color: #f08a5d !important; border-bottom-color: #f08a5d !important; }
+.SectionHeaderContent, .SectionName { color: #e6e0d8 !important; }
+.SectionRule { border-bottom-color: #3a363d !important; }
+.SaveButton.DialogButton, .DoneReordering.DialogButton { background: #e2582c !important; color: #fff !important; }
+.EventTimeSpan, .UninstalledProgressBar { background-color: #e2582c !important; }
+.ScrollToTopButton { color: #f08a5d !important; }
+.title-area-highlight { background: linear-gradient(to right, #9c4426, #e2582c) !important; }
+
+/* ---- Páginas web dentro del cliente (tienda, comunidad) ---- */
+body, body.v6, .responsive_page_frame, .page_background_holder, .home_page_content,
+.responsive_page_template_content, #global_header, .store_nav_bg, .store_nav {
+  background-color: #141216 !important;
+}
+.page_background_holder, .home_page_body_ctn, .page_background { background-image: none !important; }
+#global_header { background: #110f13 !important; }
+#store_nav_area .store_nav_bg { background: #1c1a1e !important; box-shadow: none !important; }
+#store_nav_search_term, .searchbox { background: #221f25 !important; color: #f3efe9 !important; }
+.btn_blue_steamui > span, .btn_blue_steamui, .btnv6_blue_hoverfade > span {
+  background: #e2582c !important; color: #fff !important;
+}
+::-webkit-scrollbar-thumb { background-color: #2a272d !important; border-radius: 9999px; }
+::-webkit-scrollbar-track { background: #141216 !important; }
+#store_nav_area .store_nav_bg, .store_nav_bg { background: #1c1a1e !important; box-shadow: none !important; }
+.store_nav .tab:hover, .store_nav .tab.focus { background: #2a272d !important; }
+.searchbox, #store_nav_search_term { background-color: #221f25 !important; border-color: #2a272d !important; }
+#store_search_link, #store_search_link img { background-color: #e2582c !important; border-radius: 3px; }
+#cart_status_data .store_header_btn_green, #cart_status_data .store_header_btn_green .store_header_btn_content,
+.store_header_btn_green, .store_header_btn_green .store_header_btn_content {
+  background: #e2582c !important; color: #fff !important; }
+.store_main_capsule .info, .home_area_spotlight .info, .carousel_container .info { background: #1c1a1e !important; }
+[class*="btn_blue"], [class*="btnv6_blue"] > span, [class*="btnv6_lightblue"] > span { background: #e2582c !important; color: #fff !important; }
+.home_page_gutter_block, .home_tabs_row .tab_content, .tab_item, .home_tab, .home_tabs_row .home_tab .tab_content {
+  background-color: #18161b !important; }
+.tab_item:hover, .tab_item.focus { background: #2a272d !important; }

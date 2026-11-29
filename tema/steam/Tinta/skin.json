@@ -1,0 +1,14 @@
+{
+  "name": "Tinta",
+  "description": "Steam a juego con el escritorio Tinta: neutros violeta tinta y acento naranja #e2582c.",
+  "author": "RyutaToki",
+  "version": "1.0.0",
+  "UseDefaultPatches": false,
+  "Patches": [
+    {
+      "MatchRegexString": ".*",
+      "TargetCss": "cliente.css",
+      "TargetJs": "tinta.js"
+    }
+  ]
+}
