@@ -1,0 +1,15 @@
+[Unit]
+Description=RGB de Tinta (ratón y teclado en naranja #e2582c)
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+# Solo cuando el escritorio activo es Tinta
+ExecCondition=/bin/sh -c '[ "$$(cat %h/.local/share/escritorios/actual 2>/dev/null)" = tinta ]'
+# Espera a que udev deje listos los USB (ratón, teclado, placa) antes del escaneo
+ExecStartPre=/bin/sleep 8
+ExecStart=%h/.local/bin/tinta-rgb
+TimeoutStartSec=120
+
+[Install]
+WantedBy=graphical-session.target

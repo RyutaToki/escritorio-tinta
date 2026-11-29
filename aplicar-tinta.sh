@@ -106,7 +106,12 @@ ExecCondition=/bin/sh -c '[ "$$(cat %h/.local/share/escritorios/actual 2>/dev/nu
 ExecStopPost=
 ExecStopPost=/bin/sh -c '[ "$$(cat %h/.local/share/escritorios/actual 2>/dev/null)" = tinta ] || exec %h/.local/bin/neongrid-rgb --restaurar'
 FIN
+# RGB de Tinta al iniciar sesión (ratón y teclado en naranja; placa y gráfica apagadas)
+mkdir -p ~/.local/bin ~/.config/systemd/user
+cp -f tema/rgb/tinta-rgb.sh ~/.local/bin/tinta-rgb
+cp -f tema/rgb/tinta-rgb.service ~/.config/systemd/user/tinta-rgb.service
 systemctl --user daemon-reload
+systemctl --user enable tinta-rgb.service 2>/dev/null
 "$P/tinta/al-entrar.sh"
 # Disposición
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat tema/disposicion.js)"
