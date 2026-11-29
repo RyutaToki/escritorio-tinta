@@ -1,0 +1,25 @@
+{
+  "nombre": "Tinta",
+  "basado_en": "Midnight",
+  "colores": {
+    "Primario": "#e2582c",
+    "Texto primario": "#ffffff",
+    "Secundario": "#9c4426",
+    "Texto secundario": "#ffffff",
+    "Acento": "#f08a5d",
+    "Fondo": "#141216",
+    "Texto": "#f3efe9",
+    "Tarjetas": "#18161b",
+    "Texto de tarjeta": "#f3efe9",
+    "Superficie tenue": "#221f25",
+    "Texto tenue": "#b9b1a8",
+    "Borde": "#2a272d",
+    "Cristal": "#1c1a1e",
+    "Brillo primario": "#e2582c",
+    "Brillo secundario": "#f08a5d",
+    "Superficie": "#110f13",
+    "Superficie al pasar": "#221f25",
+    "Fondo lateral": "#0e0d10",
+    "Borde lateral": "#221f25"
+  }
+}

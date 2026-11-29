@@ -48,6 +48,14 @@ fi
 $W dolphinrc --group General --key ShowStatusBar FullWidth
 $W kwinrc --group Plugins --key contrastEnabled true
 $W kwinrc --group Plugins --key kwin4_effect_shapecornersEnabled true
+# Esquinas: mismo radio que el desenfoque (10) y filo crema tenue en vez del contorno negro por defecto
+for kv in Size=10 InactiveCornerRadius=10 OutlineColor=243,239,233 InactiveOutlineColor=243,239,233 \
+          ActiveOutlineAlpha=38 InactiveOutlineAlpha=22 OutlineThickness=1 InactiveOutlineThickness=1 \
+          SecondOutlineThickness=0 InactiveSecondOutlineThickness=0; do
+  $W kwinrc --group Round-Corners --key "${kv%%=*}" "${kv#*=}"; done
+# Si el paquete de esquinas se compiló para otro KWin no carga: tema/kwin/reconstruir-esquinas.sh
+journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a different version' \
+  && echo "AVISO: Rounded Corners no carga con este KWin. Ejecuta tema/kwin/reconstruir-esquinas.sh"
 for x in neongrid-entornos neongrid-juegos neongrid_halo; do $W kwinrc --group Plugins --key ${x}Enabled false; done
 # Minimizar con lámpara mágica; cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
 mkdir -p ~/.local/share/kwin/effects && rm -rf ~/.local/share/kwin/effects/tinta-desintegrar && cp -a tema/kwin/tinta-desintegrar ~/.local/share/kwin/effects/
@@ -107,6 +115,8 @@ sleep 2
 for g in $(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]$' ~/.config/plasmashellrc | grep -oE '[0-9]+'); do
   $W plasmashellrc --group PlasmaViews --group "Panel $g" --key panelOpacity 2
 done
+# Tatakai (si está instalado): transparente, esquinas y barra de desplazamiento a juego
+[ -f "$HOME/Aplicaciones/Tatakai/Tatakai.AppImage" ] && tema/tatakai/aplicar-tatakai.sh
 echo tinta > "$P/actual"
 cambiar-escritorio --guardar
 echo "Tinta aplicado."

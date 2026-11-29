@@ -7,5 +7,7 @@ Tema de escritorio KDE Plasma 6 de estilo *Liquid Glass*, intercambiable con EST
 - `plasmoides/` — isla de Claude, dock, columna (calendario + Claude) y rendimiento; `instalar-plasmoides.sh` los instala.
 - `tema/` — generadores del tema Plasma, Kvantum (TintaGlass), iconos, cursor, efecto KWin de desintegración, Konsole, Firefox y pantalla de inicio de sesión.
 - `bin/` — utilidades que usan los widgets.
+- `tema/tatakai/` — Tatakai a juego: ventana transparente, esquinas, barra de desplazamiento parcheada y paleta Tinta (ver su README).
+- `tema/kwin/reconstruir-esquinas.sh` — recompila Rounded Corners cuando el paquete no carga con el KWin instalado.
 
-Requisitos: Plasma 6, Kvantum, kwin-effects-better-blur-dx, kwin-effect-rounded-corners, rsvg-convert y xcursorgen.
+Requisitos: Plasma 6, Kvantum, kwin-effects-better-blur-dx, kwin-effect-rounded-corners (o `-git`), rsvg-convert, xcursorgen y, para Tatakai, squashfs-tools.
