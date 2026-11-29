@@ -1,0 +1,5 @@
+#!/bin/sh
+# Escribe a disco lo pendiente y vacía la caché de páginas del kernel (RAM "en caché").
+# No cierra programas ni borra datos. Se ejecuta como root vía pkexec (regla polkit org.tinta.liberar-memoria).
+sync
+echo 1 > /proc/sys/vm/drop_caches

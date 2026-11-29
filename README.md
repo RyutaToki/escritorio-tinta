@@ -1,0 +1,11 @@
+# Escritorio Tinta
+
+Tema de escritorio KDE Plasma 6 de estilo *Liquid Glass*, intercambiable con ESTACIÓN (neon-grid) mediante el selector.
+
+- `aplicar-tinta.sh` — construye e instala todo el tema y lo aplica.
+- `selector/` — `cambiar-escritorio` y los hooks de entrada/salida de Tinta.
+- `plasmoides/` — isla de Claude, dock, columna (calendario + Claude) y rendimiento; `instalar-plasmoides.sh` los instala.
+- `tema/` — generadores del tema Plasma, Kvantum (TintaGlass), iconos, cursor, efecto KWin de desintegración, Konsole, Firefox y pantalla de inicio de sesión.
+- `bin/` — utilidades que usan los widgets.
+
+Requisitos: Plasma 6, Kvantum, kwin-effects-better-blur-dx, kwin-effect-rounded-corners, rsvg-convert y xcursorgen.

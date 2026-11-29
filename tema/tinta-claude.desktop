@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Claude
+Comment=Claude Code en la consola de Tinta
+Exec=konsole --hide-toolbars --profile Claude --workdir /home/ryutatoki
+Icon=tinta-claude
+Categories=Utility;Development;
+StartupWMClass=claude-tinta
+X-Tinta=true

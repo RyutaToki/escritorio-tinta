@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# Monta el escritorio «Liquid Glass · Tinta» desde cero (temas, KWin, disposición) y lo guarda como perfil «tinta».
+set -u
+cd "$(dirname "$0")"
+P="$HOME/.local/share/escritorios"
+FONDO="$HOME/Imágenes/Fondos/tinta-fondo.jpg"
+# Guardar el escritorio que hubiera antes en su perfil
+[ "$(cat "$P/actual" 2>/dev/null)" != tinta ] && cambiar-escritorio --guardar && { [ -x "$P/$(cat "$P/actual")/al-salir.sh" ] && "$P/$(cat "$P/actual")/al-salir.sh"; }
+./instalar-plasmoides.sh >/dev/null
+W="kwriteconfig6 --file"
+# Aspecto general
+$W kdeglobals --group General --key ColorScheme Tinta
+# Sin AccentColor forzado: el naranja ya viene del esquema (selección) y el acento forzado pisaba ForegroundActive,
+# que Dolphin mezcla para la barra del modo selección (salía oliva). Así esa barra queda gris grafito.
+$W kdeglobals --group General --key AccentColor --delete
+$W kdeglobals --group General --key font "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+$W kdeglobals --group General --key menuFont "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+$W kdeglobals --group General --key toolBarFont "Inter,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+$W kdeglobals --group General --key smallestReadableFont "Inter,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
+$W kdeglobals --group WM --key activeFont "Inter,10,-1,5,500,0,0,0,0,0,0,0,0,0,0,1"
+$W kdeglobals --group KDE --key widgetStyle kvantum
+python3 -I tema/construir-iconos.py >/dev/null
+# Botón del menú del dock (ver disposicion.js): misma baldosa, 96x95 para que Kickoff no la encoja
+mkdir -p ~/.local/share/escritorio-tinta && sed 's/width="48" height="48"/width="96" height="95"/' tema/iconos/Tinta/apps/start-here-kde-plasma.svg > ~/.local/share/escritorio-tinta/menu.svg
+mkdir -p ~/.local/share/icons && rm -rf ~/.local/share/icons/Tinta && cp -a tema/iconos/Tinta ~/.local/share/icons/Tinta
+$W kdeglobals --group Icons --key Theme Tinta
+$W kdeglobals --group KDE --key AnimationDurationFactor 0.85
+python3 -I tema/construir-kvantum.py >/dev/null
+mkdir -p ~/.config/Kvantum && rm -rf ~/.config/Kvantum/TintaGlass && cp -a tema/TintaGlass ~/.config/Kvantum/TintaGlass
+mkdir -p ~/.config/Kvantum; printf '[General]\ntheme=TintaGlass\n' > ~/.config/Kvantum/kvantum.kvconfig
+$W plasmarc --group Theme --key name tinta
+# Cursor propio (tinta negra, filo crema, detalles naranja)
+python3 -I tema/construir-cursor.py >/dev/null
+rm -rf ~/.local/share/icons/Tinta-cursor && cp -a tema/cursor/Tinta-cursor ~/.local/share/icons/ && mkdir -p ~/.icons && ln -sfn ~/.local/share/icons/Tinta-cursor ~/.icons/Tinta-cursor
+$W kcminputrc --group Mouse --key cursorTheme Tinta-cursor
+# KWin: desenfoque fuerte, esquinas redondeadas, decoración Breeze; fuera los efectos/scripts de ESTACIÓN
+# Desenfoque: Better Blur DX (AUR kwin-effects-better-blur-dx) en vez del de KWin, forzado en todas las ventanas
+# (así Dolphin y las apps Kvantum translúcidas también son de cristal). Si no está instalado, el de KWin.
+if [ -e /usr/lib/qt6/plugins/kwin/effects/plugins/better_blur_dx.so ]; then
+  $W kwinrc --group Plugins --key blurEnabled false
+  $W kwinrc --group Plugins --key better_blur_dxEnabled true
+  for kv in BlurStrength=13 NoiseStrength=2 CornerRadius=10 BlurMatching=false BlurNonMatching=true WindowClasses=steam BlurMenus=true BlurDocks=false; do
+    $W kwinrc --group Effect-better-blur-dx --key "${kv%%=*}" "${kv#*=}"; done
+else
+  $W kwinrc --group Plugins --key blurEnabled true
+fi
+# Dolphin: barra de estado a lo ancho (la flotante se pintaba como un recuadro opaco sobre el cristal)
+$W dolphinrc --group General --key ShowStatusBar FullWidth
+$W kwinrc --group Plugins --key contrastEnabled true
+$W kwinrc --group Plugins --key kwin4_effect_shapecornersEnabled true
+for x in neongrid-entornos neongrid-juegos neongrid_halo; do $W kwinrc --group Plugins --key ${x}Enabled false; done
+# Minimizar con lámpara mágica; cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
+mkdir -p ~/.local/share/kwin/effects && rm -rf ~/.local/share/kwin/effects/tinta-desintegrar && cp -a tema/kwin/tinta-desintegrar ~/.local/share/kwin/effects/
+$W kwinrc --group Plugins --key magiclampEnabled true
+$W kwinrc --group Plugins --key squashEnabled false
+$W kwinrc --group Plugins --key scaleEnabled false
+$W kwinrc --group Plugins --key tinta-desintegrarEnabled true
+# Sin las reglas de transparencia de ESTACIÓN (sin desenfoque, Dolphin se veía lechoso)
+cp -f tema/kwinrulesrc ~/.config/kwinrulesrc
+$W kwinrc --group Effect-blur --key BlurStrength 13
+$W kwinrc --group Effect-blur --key NoiseStrength 2
+$W kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
+$W kwinrc --group org.kde.kdecoration2 --key theme Breeze
+# Pantalla de bloqueo con el mismo fondo
+$W kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
+$W kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$FONDO"
+$W kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key FillMode 2
+qdbus6 org.kde.KWin /KWin reconfigure >/dev/null; cambiar-escritorio --efectos
+plasma-apply-colorscheme Tinta >/dev/null 2>&1
+python3 -I tema/construir-tema.py >/dev/null
+rm -rf ~/.cache/plasma_theme_tinta* ~/.cache/ksvg-elements ~/.cache/plasmashell/qmlcache
+mkdir -p ~/.local/share/plasma/desktoptheme && rm -rf ~/.local/share/plasma/desktoptheme/tinta && cp -a tema/plasma-tinta ~/.local/share/plasma/desktoptheme/tinta
+plasma-apply-desktoptheme tinta >/dev/null 2>&1
+plasma-apply-cursortheme Tinta-cursor >/dev/null 2>&1
+/usr/lib/plasma-changeicons Tinta >/dev/null 2>&1
+# Konsole: perfil Tinta, pestañas de cristal solo cuando hay más de una, sin barras ni menú
+# (konsolerc va en los perfiles del selector; si el de fuera aún no lo tenía, se guarda ahora el actual)
+for d in "$P"/*/config; do [ "$d" = "$P/tinta/config" ] || [ -e "$d/konsolerc" ] || cp -a ~/.config/konsolerc "$d/konsolerc" 2>/dev/null; done
+mkdir -p "$P/tinta" && cp -f selector/tinta/al-entrar.sh selector/tinta/al-salir.sh "$P/tinta/"
+$W konsolerc --group "Desktop Entry" --key DefaultProfile Tinta.profile
+$W konsolerc --group KonsoleWindow --key ShowMenuBarByDefault false
+$W konsolerc --group KonsoleWindow --key ShowWindowTitleOnTitleBar true
+$W konsolerc --group TabBar --key TabBarVisibility ShowTabBarWhenNeeded
+$W konsolerc --group TabBar --key NewTabButton false
+$W konsolerc --group TabBar --key CloseTabButton None
+$W konsolerc --group TabBar --key ExpandTabWidth false
+$W konsolerc --group TabBar --key TabBarUseUserStyleSheet true
+$W konsolerc --group TabBar --key TabBarUserStyleSheetFile "file://$PWD/tema/konsole/pestanas.css"
+$W breezerc --group Common --key OutlineCloseButton false
+$W breezerc --group Windeco --key DrawTitleBarSeparator false
+# El RGB de ESTACIÓN no debe arrancar con la sesión cuando el escritorio es Tinta (cambia cursor y acento)
+mkdir -p ~/.config/systemd/user/neongrid-rgb.service.d
+cat > ~/.config/systemd/user/neongrid-rgb.service.d/tinta.conf <<'FIN'
+[Service]
+ExecCondition=/bin/sh -c '[ "$$(cat %h/.local/share/escritorios/actual 2>/dev/null)" != tinta ]'
+# ExecStopPost se ejecuta aunque la condición salte el arranque: sin esto, cada inicio de sesión en Tinta
+# volvía a poner el cursor NeonGrid y el acento rojo (--restaurar).
+ExecStopPost=
+ExecStopPost=/bin/sh -c '[ "$$(cat %h/.local/share/escritorios/actual 2>/dev/null)" = tinta ] || exec %h/.local/bin/neongrid-rgb --restaurar'
+FIN
+systemctl --user daemon-reload
+"$P/tinta/al-entrar.sh"
+# Disposición
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat tema/disposicion.js)"
+sleep 2
+# Paneles translúcidos (deja ver el cristal y el desenfoque)
+for g in $(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]$' ~/.config/plasmashellrc | grep -oE '[0-9]+'); do
+  $W plasmashellrc --group PlasmaViews --group "Panel $g" --key panelOpacity 2
+done
+echo tinta > "$P/actual"
+cambiar-escritorio --guardar
+echo "Tinta aplicado."

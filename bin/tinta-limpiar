@@ -1,0 +1,22 @@
+#!/bin/sh
+# tinta-limpiar memoria | cache  → imprime los KB liberados
+case "$1" in
+  memoria)
+    a=$(awk '/^(Cached|Buffers):/{s+=$2} END{print s}' /proc/meminfo)
+    pkexec /usr/local/bin/tinta-liberar-memoria </dev/null
+    b=$(awk '/^(Cached|Buffers):/{s+=$2} END{print s}' /proc/meminfo)
+    echo $((a > b ? a - b : 0)) ;;
+  cache)
+    m() { du -sk "$HOME/.cache/thumbnails" /var/cache/pacman/pkg 2>/dev/null | awk '{s+=$1} END{print s+0}'; }
+    a=$(m); tinta-borrar-cache; b=$(m)
+    echo $((a > b ? a - b : 0)) ;;
+  gpu)
+    # El widget Rendimiento lo llama cada 1,5 s: solo órdenes internas del shell (antes eran ~8 procesos por llamada).
+    for f in /sys/class/drm/card*/device/gpu_busy_percent; do
+      [ -r "$f" ] || continue
+      d=${f%/*}; read -r u <"$f"; read -r a <"$d/mem_info_vram_used"; read -r t <"$d/mem_info_vram_total"
+      echo "$u $a $t"; exit 0
+    done
+    if command -v nvidia-smi >/dev/null; then nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv,noheader,nounits | awk -F', ' '{print $1, $2*1048576, $3*1048576}'
+    fi ;;
+esac

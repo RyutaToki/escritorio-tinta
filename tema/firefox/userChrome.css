@@ -1,0 +1,59 @@
+/* Liquid Glass · Tinta — Firefox con la tinta del escritorio (lo instala al-entrar.sh, lo quita al-salir.sh). */
+:root {
+  --tinta-fondo: #0e0d10; --tinta-barra: #141216; --tinta-vista: #18161b;
+  --tinta-texto: #f3efe9; --tinta-suave: #b9b1a8; --tinta-acento: #e2582c; --tinta-acento-claro: #f08a5d;
+  --tinta-filo: rgba(255,255,255,.10);
+  --lwt-accent-color: var(--tinta-fondo) !important;
+  --lwt-text-color: var(--tinta-texto) !important;
+  --toolbar-bgcolor: var(--tinta-barra) !important;
+  --toolbar-color: var(--tinta-texto) !important;
+  --toolbar-field-background-color: rgba(255,255,255,.06) !important;
+  --toolbar-field-focus-background-color: rgba(255,255,255,.08) !important;
+  --toolbar-field-color: var(--tinta-texto) !important;
+  --toolbar-field-focus-color: var(--tinta-texto) !important;
+  --toolbar-field-border-color: var(--tinta-filo) !important;
+  --toolbar-field-focus-border-color: var(--tinta-acento) !important;
+  --focus-outline-color: var(--tinta-acento) !important;
+  --tab-selected-bgcolor: rgba(255,255,255,.09) !important;
+  --tab-selected-textcolor: #ffffff !important;
+  --tab-border-radius: 10px !important;
+  --toolbarbutton-border-radius: 9px !important;
+  --toolbarbutton-hover-background: rgba(255,255,255,.08) !important;
+  --toolbarbutton-active-background: rgba(255,255,255,.14) !important;
+  --urlbar-box-bgcolor: rgba(255,255,255,.06) !important;
+  --arrowpanel-background: var(--tinta-barra) !important;
+  --arrowpanel-color: var(--tinta-texto) !important;
+  --arrowpanel-border-color: var(--tinta-filo) !important;
+  --arrowpanel-border-radius: 14px !important;
+  --panel-separator-color: var(--tinta-filo) !important;
+  --sidebar-background-color: var(--tinta-barra) !important;
+  --sidebar-text-color: var(--tinta-texto) !important;
+  --tabpanel-background-color: var(--tinta-fondo) !important;
+  --color-accent-primary: var(--tinta-acento) !important;
+  --color-accent-primary-hover: var(--tinta-acento-claro) !important;
+  --button-primary-bgcolor: var(--tinta-acento) !important;
+  --button-primary-hover-bgcolor: var(--tinta-acento-claro) !important;
+  --chrome-content-separator-color: transparent !important;
+  accent-color: var(--tinta-acento) !important;
+}
+#navigator-toolbox { background: var(--tinta-fondo) !important; border-bottom: 0 !important; }
+#nav-bar, #PersonalToolbar { background: var(--tinta-fondo) !important; box-shadow: none !important; border: 0 !important; }
+#TabsToolbar { background: var(--tinta-fondo) !important; }
+/* Pestañas: píldoras de cristal; la activa con un hilo naranja */
+.tab-background { border-radius: 10px !important; border: 1px solid transparent !important; }
+.tabbrowser-tab[selected] .tab-background, .tabbrowser-tab[multiselected] .tab-background {
+  background: rgba(255,255,255,.09) !important; border-color: var(--tinta-filo) !important;
+  box-shadow: inset 0 -2px 0 var(--tinta-acento) !important; }
+.tabbrowser-tab:not([selected]):hover .tab-background { background: rgba(255,255,255,.05) !important; }
+.tab-label { color: var(--tinta-texto) !important; }
+.tabbrowser-tab:not([selected]) .tab-label { color: var(--tinta-suave) !important; }
+/* Barra de direcciones redonda */
+#urlbar-background { border-radius: 12px !important; border: 1px solid var(--tinta-filo) !important; }
+#urlbar[focused] #urlbar-background, #urlbar[open] #urlbar-background { border-color: var(--tinta-acento) !important; box-shadow: none !important; }
+#urlbar[open] > .urlbar-background { background: var(--tinta-barra) !important; }
+.urlbarView-row[selected] { background: rgba(226,88,44,.85) !important; border-radius: 8px !important; }
+/* Menús */
+menupopup, panel { --panel-background: var(--tinta-barra) !important; --panel-color: var(--tinta-texto) !important;
+  --panel-border-color: var(--tinta-filo) !important; --panel-border-radius: 12px !important; }
+menupopup menuitem[_moz-menuactive], menupopup menu[_moz-menuactive] { background: rgba(226,88,44,.9) !important; color: #fff !important; border-radius: 7px !important; }
+#tabbrowser-tabbox, #tabbrowser-tabpanels { background: var(--tinta-fondo) !important; }

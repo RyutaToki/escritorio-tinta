@@ -1,0 +1,9 @@
+[Settings]
+FallbackTheme=breeze-dark
+[ContrastEffect]
+enabled=true
+contrast=1
+intensity=0.6
+saturation=0.85
+[AdaptiveTransparency]
+enabled=true

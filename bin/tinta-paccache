@@ -1,0 +1,3 @@
+#!/bin/sh
+# Borra paquetes viejos de la caché de pacman, deja las 2 últimas versiones.
+exec /usr/bin/paccache -rk2

@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Copias de plasmoides/_comun que crea instalar-plasmoides.sh en cada widget
+plasmoides/org.tinta.*/contents/ui/comun/

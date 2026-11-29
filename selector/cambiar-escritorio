@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Cambia entre escritorios guardados (ESTACIÓN, Tinta...).
+#   cambiar-escritorio            menú gráfico
+#   cambiar-escritorio tinta      cambia directamente
+#   cambiar-escritorio --guardar  guarda el escritorio actual en su perfil
+set -u
+P="$HOME/.local/share/escritorios"
+C="$HOME/.config"
+ARCHIVOS="kdeglobals kwinrc plasmarc plasmashellrc plasma-org.kde.plasma.desktop-appletsrc
+kscreenlockerrc kwinrulesrc ksplashrc kcminputrc plasmanotifyrc Kvantum/kvantum.kvconfig konsolerc
+gtk-3.0/settings.ini gtk-4.0/settings.ini"
+actual() { cat "$P/actual" 2>/dev/null || echo estacion; }
+
+guardar() {  # $1 = perfil
+  local d="$P/$1/config"; mkdir -p "$d"
+  for f in $ARCHIVOS; do
+    if [ -e "$C/$f" ]; then mkdir -p "$d/$(dirname "$f")"; cp -a "$C/$f" "$d/$f"; else rm -f "$d/$f"; fi
+  done
+}
+
+cargar() {  # $1 = perfil
+  local d="$P/$1/config"
+  for f in $ARCHIVOS; do
+    if [ -e "$d/$f" ]; then mkdir -p "$C/$(dirname "$f")"; cp -a "$d/$f" "$C/$f"
+    elif [ "$f" = Kvantum/kvantum.kvconfig ]; then rm -f "$C/$f"; fi
+  done
+}
+
+
+efectos() {  # carga/descarga en caliente los efectos y scripts de KWin según [Plugins] de kwinrc
+  sed -n '/^\[Plugins\]/,/^\[/p' "$C/kwinrc" | grep -E '^[^[].*Enabled=' | while IFS== read -r k v; do
+    n=${k%Enabled}
+    if [ "$v" = true ]; then
+      qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect "$n" >/dev/null 2>&1
+    else
+      qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect "$n" >/dev/null 2>&1
+      qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.unloadScript "$n" >/dev/null 2>&1
+    fi
+  done
+  qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start >/dev/null 2>&1
+}
+
+hook() { [ -x "$P/$1/$2.sh" ] && "$P/$1/$2.sh"; true; }
+
+[ "${1:-}" = "--efectos" ] && { efectos; exit 0; }
+[ "${1:-}" = "--guardar" ] && { guardar "$(actual)"; echo "Guardado: $(actual)"; exit 0; }
+
+DEST="${1:-}"
+if [ -z "$DEST" ]; then
+  opts=(); for d in "$P"/*/; do n=$(basename "$d"); [ -d "$d/config" ] || continue
+    t=$(cat "$d/nombre" 2>/dev/null || echo "$n"); opts+=("$n" "$t"); done
+  DEST=$(kdialog --title "Escritorio" --default "$(actual)" --menu "¿Qué escritorio quieres? (ahora: $(actual))" "${opts[@]}") || exit 0
+fi
+[ -d "$P/$DEST/config" ] || { echo "No existe el perfil $DEST"; exit 1; }
+[ "$DEST" = "$(actual)" ] && { echo "Ya estás en $DEST"; exit 0; }
+
+ORIG=$(actual)
+guardar "$ORIG"
+hook "$ORIG" al-salir
+systemctl --user stop plasma-plasmashell
+# Efectos activos en el escritorio de origen: si el destino no los menciona, se desactivan
+# (si no, p. ej. las esquinas redondeadas de Tinta seguirían cargadas en ESTACIÓN)
+PREVIOS=$(sed -n '/^\[Plugins\]/,/^\[/p' "$C/kwinrc" | grep -E '^[^[].*Enabled=true' | cut -d= -f1)
+cargar "$DEST"
+# Solo efectos externos (plugin .so o script propio); los integrados en KWin (blur, contrast...)
+# vienen activos de serie y, si el destino no los menciona, deben quedarse con su valor por defecto.
+externo() {
+  local n=$1 d
+  [ -e "/usr/lib/qt6/plugins/kwin/effects/plugins/$n.so" ] && return 0
+  for d in "$HOME/.local/share/kwin" /usr/share/kwin; do
+    [ -d "$d/effects/$n" ] || [ -d "$d/scripts/$n" ] && return 0
+  done
+  return 1
+}
+for k in $PREVIOS; do
+  externo "${k%Enabled}" || continue
+  sed -n '/^\[Plugins\]/,/^\[/p' "$C/kwinrc" | grep -qE "^$k=" || kwriteconfig6 --file kwinrc --group Plugins --key "$k" false
+done
+echo "$DEST" > "$P/actual"
+qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1
+efectos
+systemctl --user start plasma-plasmashell
+sleep 3
+CS=$(kreadconfig6 --file kdeglobals --group General --key ColorScheme)
+[ -n "$CS" ] && plasma-apply-colorscheme "$CS" >/dev/null 2>&1
+CU=$(kreadconfig6 --file kcminputrc --group Mouse --key cursorTheme)
+[ -n "$CU" ] && plasma-apply-cursortheme "$CU" >/dev/null 2>&1
+hook "$DEST" al-entrar
+notify-send -i preferences-desktop "Escritorio" "Ahora usas: $(cat "$P/$DEST/nombre" 2>/dev/null || echo $DEST)"

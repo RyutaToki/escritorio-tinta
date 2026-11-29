@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tinta" }],
+        "Category": "Window Open/Close Animation",
+        "Description": "Las ventanas aparecen con un pequeño zoom y, al cerrarse, se desintegran en polvo que se lleva el viento.",
+        "EnabledByDefault": false,
+        "Id": "tinta-desintegrar",
+        "License": "GPL",
+        "Name": "Desintegrar (Tinta)"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation",
+    "X-Plasma-API": "javascript"
+}

@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.dock", "Name": "Tinta · Dock", "Description": "Dock de Tinta: lanzadores y ventanas, con la estela naranja que recorre el icono mientras abre",
+    "Icon": "preferences-system-windows", "Category": "Windows and Tasks", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

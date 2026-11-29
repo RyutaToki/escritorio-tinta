@@ -1,0 +1,14 @@
+/* Liquid Glass · Tinta — páginas internas de Firefox (nueva pestaña, ajustes) con los colores del escritorio. */
+@-moz-document url-prefix("about:home"), url-prefix("about:newtab"), url-prefix("about:privatebrowsing") {
+  body, .outer-wrapper {
+    background: linear-gradient(rgba(14,13,16,.55), rgba(14,13,16,.75)),
+                url("file:///home/ryutatoki/Imágenes/Fondos/tinta-fondo.jpg") center / cover fixed !important;
+    color: #f3efe9 !important; }
+}
+@-moz-document url-prefix("about:") {
+  :root { --in-content-page-background: #141216 !important; --in-content-box-background: #18161b !important;
+    --in-content-page-color: #f3efe9 !important; --in-content-primary-button-background: #e2582c !important;
+    --in-content-primary-button-background-hover: #f08a5d !important; --in-content-accent-color: #e2582c !important;
+    --color-accent-primary: #e2582c !important; --color-accent-primary-hover: #f08a5d !important;
+    --in-content-border-color: rgba(255,255,255,.10) !important; accent-color: #e2582c !important; }
+}

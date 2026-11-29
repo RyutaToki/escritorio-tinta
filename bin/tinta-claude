@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+# Liquid Glass · Tinta — puente con Claude Code (usa tu suscripción: `claude -p`, nunca API key).
+#   tinta-claude preguntar "texto"   lanza la pregunta en segundo plano
+#   tinta-claude chat "texto"        sigue la conversación del chat de la isla (recuerda lo hablado)
+#   tinta-claude nuevo               empieza una conversación nueva en el chat
+#   tinta-claude estado              imprime el estado (JSON) — lo lee la isla
+#   tinta-claude vista               marca la respuesta como vista (la isla vuelve a reposo)
+#   tinta-claude enfocar             pide a la columna que enfoque la caja de Claude
+import json, os, re, shutil, subprocess, sys, time
+
+CASA = os.path.expanduser("~")
+D = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.join(CASA, ".local/state")), "escritorio-tinta")
+F = os.path.join(D, "claude.json")
+NOTAS = os.path.join(CASA, ".local/share/escritorio-tinta/notas.json")
+CLAUDE = shutil.which("claude") or os.path.join(CASA, ".local/bin/claude")
+os.makedirs(D, exist_ok=True)
+
+INDICACION = ("Te usan desde el escritorio KDE «Tinta» del usuario (CachyOS, Plasma 6), desde una caja de texto, "
+              "no desde una terminal. Responde en español, breve y claro (el resumen se ve en una isla pequeña). "
+              "Empieza con una frase que resuma la respuesta. Markdown sencillo.")
+
+def leer():
+    try:
+        with open(F, encoding="utf-8") as f: return json.load(f)
+    except Exception: return {"estado": "reposo"}
+
+def escribir(d):
+    d["t"] = time.time()
+    tmp = F + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False)
+    os.replace(tmp, F)
+
+def contexto(p):
+    q = p.lower(); partes = []
+    if re.search(r"semana|nota|calendario|agenda|d[ií]a|ma[ñn]ana|hoy|pr[oó]xim|cita|recordatorio", q):
+        try:
+            with open(NOTAS, encoding="utf-8") as f: n = json.load(f)
+            l = [f"{k}: {t}" for k in sorted(n) for t in n[k]]
+            partes.append("Notas del calendario del usuario (fecha: nota):\n" + ("\n".join(l) or "(ninguna)"))
+        except Exception: pass
+    if re.search(r"lento|rendimiento|memoria|ram|cpu|gpu|pc|ordenador|calienta|temperatura|ventilador", q):
+        try:
+            la = open("/proc/loadavg").read().split()[:3]
+            mi = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo")}
+            usada = (mi["MemTotal"] - mi["MemAvailable"]) / 1048576
+            top = subprocess.run(["ps", "-eo", "comm,%cpu,%mem", "--sort=-%mem"], capture_output=True, text=True).stdout.splitlines()[:8]
+            partes.append(f"Rendimiento ahora: carga {' '.join(la)}, RAM {usada:.1f}/{mi['MemTotal']/1048576:.1f} GB.\n"
+                          "Procesos que más memoria usan:\n" + "\n".join(top))
+        except Exception: pass
+    return "\n\n".join(partes)
+
+def resumir(t, n=220):
+    t = re.sub(r"```.*?```", "", t, flags=re.S)
+    t = re.sub(r"[#*_`>]|\[([^\]]*)\]\([^)]*\)", lambda m: m.group(1) or "", t)
+    t = " ".join(t.split())
+    return t if len(t) <= n else t[:n - 1].rsplit(" ", 1)[0] + "…"
+
+def actividad(nombre, e):
+    e = e if isinstance(e, dict) else {}
+    if isinstance(e.get("description"), str): return e["description"]
+    for k in ("file_path", "pattern", "command", "url", "query"):
+        if isinstance(e.get(k), str): return f"{nombre}: {e[k].replace(CASA, '~')}"[:90]
+    return f"Usando {nombre}"
+
+CHAT_MAX = 40   # mensajes que se guardan para pintar el chat
+
+def trabajar(pregunta, origen="chat"):
+    # La caja de la columna y el chat de la isla comparten conversación: todo queda en el mismo hilo.
+    previo = leer()
+    sesion = previo.get("sesion")
+    hist = (list(previo.get("chat", [])) + [{"de": "tu", "texto": pregunta}])[-CHAT_MAX:]
+    d = {"estado": "pensando", "pregunta": pregunta, "actividad": "Leyendo tu pregunta…", "respuesta": "", "resumen": "",
+         "chat": hist, "sesion": sesion, "origen": origen}
+    escribir(d)
+    ctx = contexto(pregunta)
+    texto = pregunta + (f"\n\n<contexto>\n{ctx}\n</contexto>" if ctx else "")
+    def lanzar(reanudar):
+        cmd = [CLAUDE, "-p", texto, "--output-format", "stream-json", "--verbose",
+               "--permission-mode", "auto", "--append-system-prompt", INDICACION] + (["--resume", reanudar] if reanudar else [])
+        final, error = "", False
+        try:
+            pr = subprocess.Popen(cmd, cwd=CASA, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            for linea in pr.stdout:
+                try: ev = json.loads(linea)
+                except ValueError: continue
+                if ev.get("type") == "assistant":
+                    for b in ev.get("message", {}).get("content", []):
+                        if b.get("type") == "tool_use":
+                            d["actividad"] = actividad(b.get("name", ""), b.get("input")); escribir(d)
+                        elif b.get("type") == "text" and b.get("text", "").strip():
+                            d["actividad"] = "Escribiendo la respuesta…"; escribir(d)
+                elif ev.get("type") == "result":
+                    final, error = ev.get("result") or "", bool(ev.get("is_error"))
+                    if ev.get("session_id"): d["sesion"] = ev["session_id"]
+            pr.wait(); error = error or (pr.returncode != 0 and not final)
+        except Exception as ex:
+            return f"No he podido lanzar Claude: {ex}", True
+        return final, error
+    final, error = lanzar(sesion)
+    if error and sesion:   # la conversación guardada ya no existe: se empieza otra
+        d["sesion"] = None; final, error = lanzar(None)
+    if error and not final: final = "Claude no pudo responder."
+    d.update(estado="lista", respuesta=final.strip() or "(sin respuesta)", resumen=resumir(final or "(sin respuesta)"), actividad="")
+    d["chat"] = (hist + [{"de": "claude", "texto": d["respuesta"]}])[-CHAT_MAX:]
+    escribir(d)
+
+orden = sys.argv[1] if len(sys.argv) > 1 else "estado"
+if orden in ("preguntar", "chat") and len(sys.argv) > 2:
+    if os.fork() == 0:
+        os.setsid()
+        if os.fork() == 0:
+            fd = os.open(os.devnull, os.O_RDWR)
+            for i in (0, 1, 2): os.dup2(fd, i)
+            trabajar(" ".join(sys.argv[2:]), origen=orden); os._exit(0)
+        os._exit(0)
+elif orden == "estado":
+    print(json.dumps(leer(), ensure_ascii=False))
+elif orden == "vista":
+    d = leer(); d["estado"] = "reposo"; escribir(d)
+elif orden == "nuevo":
+    d = leer(); d.update(chat=[], sesion=None, estado="reposo"); escribir(d)
+elif orden == "enfocar":
+    d = leer(); d["enfocar"] = time.time(); escribir(d)

@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.rendimiento", "Name": "Tinta · Rendimiento", "Description": "CPU, RAM y GPU en directo, con botones para liberar memoria y caché",
+    "Icon": "utilities-system-monitor", "Category": "System Information", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

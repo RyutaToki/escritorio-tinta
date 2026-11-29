@@ -1,0 +1,4 @@
+#!/bin/sh
+# Borra solo cosas seguras: miniaturas y paquetes viejos de pacman (deja las 2 últimas versiones).
+rm -rf "$HOME/.cache/thumbnails/"* 2>/dev/null
+pkexec /usr/local/bin/tinta-paccache >/dev/null 2>&1 || true

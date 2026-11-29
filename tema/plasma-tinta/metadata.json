@@ -1,0 +1,2 @@
+{ "KPlugin": { "Id": "tinta", "Name": "Tinta", "Description": "Cristal tinta para el escritorio Liquid Glass", "License": "GPL-3.0", "Version": "1.0",
+  "Authors": [{ "Name": "Tinta" }] }, "X-Plasma-API": "5.0", "X-Plasma-Theme": { "FallbackTheme": "breeze-dark" } }

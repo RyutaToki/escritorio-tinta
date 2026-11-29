@@ -1,0 +1,21 @@
+/* Pestañas de Konsole en Tinta: píldoras de cristal, sin marco ni botones. */
+QTabBar { background: transparent; border: none; }
+QTabBar::tab {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(243, 239, 233, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 11px;
+    padding: 5px 16px;
+    margin: 7px 3px 5px 3px;
+    min-width: 90px;
+    font-family: "Inter";
+    font-size: 9pt;
+}
+QTabBar::tab:hover { background: rgba(255, 255, 255, 0.11); color: #f3efe9; }
+QTabBar::tab:selected {
+    background: rgba(226, 88, 44, 0.85);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+QTabBar::close-button { image: none; width: 0; }
+QTabBar QToolButton { background: transparent; border: none; color: #f3efe9; }

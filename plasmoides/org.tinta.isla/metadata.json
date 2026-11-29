@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.isla", "Name": "Tinta · Isla", "Description": "Isla dinámica: Claude, música y avisos",
+    "Icon": "dialog-messages", "Category": "Miscellaneous", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

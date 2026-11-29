@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.columna", "Name": "Tinta · Columna", "Description": "Reloj y tiempo, calendario con notas, música y caja de Claude",
+    "Icon": "view-calendar", "Category": "Date and Time", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}
