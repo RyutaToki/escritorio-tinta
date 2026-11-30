@@ -1,8 +1,8 @@
 # Tatakai con el aspecto de Tinta
 
 ```
-tema/tatakai/aplicar-tatakai.sh            # AppImage en ~/Aplicaciones/Tatakai/
-tema/tatakai/aplicar-tatakai.sh /ruta/Tatakai.AppImage
+tema/apps/tatakai/aplicar-tatakai.sh            # AppImage en ~/Aplicaciones/Tatakai/
+tema/apps/tatakai/aplicar-tatakai.sh /ruta/Tatakai.AppImage
 ```
 
 Qué hace:

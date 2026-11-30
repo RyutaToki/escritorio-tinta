@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Tatakai con el aspecto de Tinta: ventana transparente (desenfocada por Better Blur DX),
 # esquinas redondeadas como el resto de ventanas y barra de desplazamiento con el mismo tinte.
-# Uso: tema/tatakai/aplicar-tatakai.sh [ruta/al/Tatakai.AppImage]
+# Uso: tema/apps/tatakai/aplicar-tatakai.sh [ruta/al/Tatakai.AppImage]
 # Se puede volver a ejecutar sin problema (p. ej. tras cada actualización de Tatakai, que deshace el parche).
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -13,7 +13,8 @@ mkdir -p "$CFG"
 cp -f backdrop.json "$CFG/backdrop.json"
 
 # 2. Esquinas redondeadas también para Tatakai (no lleva decoración de KWin)
-kwriteconfig6 --file kwinrc --group Round-Corners --key Inclusions tatakai
+INC=$(kreadconfig6 --file kwinrc --group Round-Corners --key Inclusions)
+case ",$INC," in *,tatakai,*) ;; *) kwriteconfig6 --file kwinrc --group Round-Corners --key Inclusions "${INC:+$INC,}tatakai";; esac
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.reconfigureEffect kwin4_effect_shapecorners >/dev/null 2>&1 || true
 
 # 3. Parche de la barra de desplazamiento dentro del AppImage
@@ -40,4 +41,4 @@ else
 fi
 
 echo "Tatakai listo. Reinícialo para ver los cambios."
-echo "Falta crear el tema de colores dentro de la app: mira tema/tatakai/README.md."
+echo "Falta crear el tema de colores dentro de la app: mira tema/apps/tatakai/README.md."

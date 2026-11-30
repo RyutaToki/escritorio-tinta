@@ -1,0 +1,61 @@
+/* Liquid Glass · Tinta — páginas internas de Firefox (nueva pestaña, ajustes) con los colores del escritorio. */
+/* Nueva pestaña de cristal: se ve el escritorio desenfocado detrás, como en Tatakai (opacidad .68).
+   (Una imagen file:// no carga aquí: Firefox la bloquea en about:newtab.) */
+@-moz-document url-prefix("about:home"), url-prefix("about:newtab"), url-prefix("about:privatebrowsing") {
+  html { background: rgba(20,18,22,.68) !important; }
+  body, .outer-wrapper { background: transparent !important; color: #f3efe9 !important; }
+  :root {
+    --newtab-background-color: transparent !important; --newtab-background-color-secondary: rgba(24,22,27,.72) !important;
+    --newtab-primary-action-background: #e2582c !important; --newtab-primary-action-background-pocket: #e2582c !important;
+    --newtab-text-primary-color: #f3efe9 !important; --newtab-text-secondary-color: #b9b1a8 !important;
+    --newtab-element-hover-color: rgba(255,255,255,.08) !important; --newtab-element-active-color: rgba(255,255,255,.14) !important;
+    --newtab-border-color: rgba(255,255,255,.10) !important;
+    --button-background-color-primary: #e2582c !important; --button-background-color-primary-hover: #f08a5d !important;
+    --button-background-color-primary-active: #f08a5d !important; --button-text-color-primary: #fff !important;
+    --button-border-color-primary: transparent !important;
+  }
+  /* El botón de la lista de tareas trae su propio violeta */
+  .lists { --lists-button-background: #e2582c !important; --lists-button-background-hover: #f08a5d !important;
+    --lists-button-background-active: #f08a5d !important; --lists-button-text-color: #fff !important; }
+}
+@-moz-document url-prefix("about:"), url-prefix("chrome://") {
+  html { background: rgba(20,18,22,.68) !important; }
+  body { background: transparent !important; }
+  :root { --in-content-page-background: transparent !important; --in-content-box-background: rgba(255,255,255,.05) !important;
+    --background-color-canvas: transparent !important; --background-color-box: rgba(255,255,255,.05) !important;
+    --in-content-page-color: #f3efe9 !important; --in-content-primary-button-background: #e2582c !important;
+    --in-content-primary-button-background-hover: #f08a5d !important; --in-content-accent-color: #e2582c !important;
+    --color-accent-primary: #e2582c !important; --color-accent-primary-hover: #f08a5d !important;
+    --color-accent-primary-active: #f08a5d !important;
+    --in-content-border-color: rgba(255,255,255,.10) !important; accent-color: #e2582c !important; }
+}
+/* YouTube de cristal: fondo, cabecera y menús translúcidos; el vídeo sigue opaco.
+   Con el «modo cine» (Ambient mode) de YouTube el halo del vídeo se ve a través del cristal. */
+@-moz-document domain("youtube.com") {
+  html, html[dark], [dark] {
+    --yt-spec-base-background: transparent !important;
+    --yt-spec-general-background-a: transparent !important;
+    --yt-spec-general-background-b: transparent !important;
+    --yt-spec-general-background-c: transparent !important;
+    --yt-spec-raised-background: rgba(24,22,27,.72) !important;
+    --yt-spec-menu-background: rgba(24,22,27,.92) !important;
+    --yt-spec-brand-background-solid: transparent !important;
+    --yt-spec-brand-background-primary: transparent !important;
+    --yt-spec-frosted-glass-desktop: transparent !important;
+    --yt-spec-call-to-action: #e2582c !important;
+    --yt-spec-brand-button-background: #e2582c !important;
+    --yt-spec-static-brand-red: #e2582c !important;
+  }
+  html { background: rgba(20,18,22,.68) !important; }
+  body, ytd-app, #content.ytd-app, ytd-page-manager, ytd-browse, ytd-watch-flexy, ytd-search, ytd-two-column-browse-results-renderer,
+  ytd-masthead, #masthead-container.ytd-app, #background.ytd-masthead, #frosted-glass, #chips-wrapper.ytd-feed-filter-chip-bar-renderer,
+  tp-yt-app-drawer #contentContainer, #guide-content, ytd-mini-guide-renderer, #header.ytd-rich-grid-renderer,
+  ytd-feed-filter-chip-bar-renderer, #page-header-container, ytd-tabbed-page-header, #tabs-container { background: transparent !important; }
+  /* el masthead lleva su propio cristal para que se lea al desplazarse */
+  #masthead-container.ytd-app { background: rgba(20,18,22,.55) !important; }
+  /* barra de progreso y botón Suscribirse con el naranja de Tinta */
+  .ytp-play-progress, .ytp-swatch-background-color, .ytp-scrubber-button, .ytProgressBarLineProgressBarPlayed { background: #e2582c !important; }
+}
+/* Barras de desplazamiento con la tinta del escritorio: carril transparente (como el parche de Tatakai) y pulgar claro.
+   Sin !important: las webs que pintan las suyas siguen mandando. */
+:root { scrollbar-color: rgba(243,239,233,.28) transparent; }

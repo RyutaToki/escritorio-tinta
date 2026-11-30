@@ -35,7 +35,7 @@ systemctl --user restart plasma-xdg-desktop-portal-kde.service 2>/dev/null
 # Firefox oscuro y con los colores de Tinta (se aplica al reabrirlo)
 FF="$HOME/.config/mozilla/firefox"; PF=$(awk -F= '/^Default=/{print $2; exit}' "$FF/installs.ini" 2>/dev/null)
 if [ -n "$PF" ] && [ -d "$FF/$PF" ]; then
-  F="$HOME/proyectos/escritorio-tinta/tema/firefox"
+  F="$HOME/proyectos/escritorio-tinta/tema/apps/firefox"
   [ -f "$FF/$PF/user.js" ] && ! grep -q 'escritorio Tinta' "$FF/$PF/user.js" && cp -f "$FF/$PF/user.js" "$T/fuera-firefox-user.js"
   cp -f "$F/user.js" "$FF/$PF/user.js"
   mkdir -p "$FF/$PF/chrome" && cp -f "$F/userChrome.css" "$F/userContent.css" "$FF/$PF/chrome/"

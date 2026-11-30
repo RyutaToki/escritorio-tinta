@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Steam con el aspecto de Tinta: instala el tema de Millennium «Tinta» y lo activa.
-# Requiere Millennium (tema/steam/instalar-millennium.sh). Cierra Steam si está abierto y lo vuelve a abrir.
+# Requiere Millennium (tema/apps/steam/instalar-millennium.sh). Cierra Steam si está abierto y lo vuelve a abrir.
 set -euo pipefail
 cd "$(dirname "$0")"
 TEMAS="$HOME/.local/share/Steam/millennium/themes"
 CFG="$HOME/.config/millennium/config.json"
-[ -e /usr/lib/millennium/libmillennium_x64.so ] || { echo "Falta Millennium: ejecuta tema/steam/instalar-millennium.sh"; exit 1; }
+[ -e /usr/lib/millennium/libmillennium_x64.so ] || { echo "Falta Millennium: ejecuta tema/apps/steam/instalar-millennium.sh"; exit 1; }
 
 abierto=0
 if pgrep -x steam >/dev/null; then

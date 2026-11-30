@@ -5,7 +5,8 @@ user_pref("ui.systemUsesDarkTheme", 1);
 user_pref("layout.css.prefers-color-scheme.content-override", 0);
 user_pref("browser.theme.content-theme", 0);
 user_pref("browser.theme.toolbar-theme", 0);
-user_pref("browser.tabs.allow_transparent_browser", false);
+// Ventana translúcida como Tatakai (opacidad .68): KWin (Better Blur DX) desenfoca lo que hay detrás.
+user_pref("browser.tabs.allow_transparent_browser", true);
 user_pref("widget.gtk.rounded-bottom-corners.enabled", true);
 user_pref("browser.newtabpage.activity-stream.newtabWallpapers.enabled", false);
 // Ahorro: vídeo decodificado por la gráfica (VA-API). La Radeon (Renoir) no decodifica AV1 por hardware, así que sin

@@ -53,6 +53,8 @@ for kv in Size=10 InactiveCornerRadius=10 OutlineColor=243,239,233 InactiveOutli
           ActiveOutlineAlpha=38 InactiveOutlineAlpha=22 OutlineThickness=1 InactiveOutlineThickness=1 \
           SecondOutlineThickness=0 InactiveSecondOutlineThickness=0; do
   $W kwinrc --group Round-Corners --key "${kv%%=*}" "${kv#*=}"; done
+# Apps sin decoración de KWin (dibujan su propia barra de título): esquinas también (ver tema/apps/)
+$W kwinrc --group Round-Corners --key Inclusions tatakai,firefox
 # Si el paquete de esquinas se compiló para otro KWin no carga: tema/kwin/reconstruir-esquinas.sh
 journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a different version' \
   && echo "AVISO: Rounded Corners no carga con este KWin. Ejecuta tema/kwin/reconstruir-esquinas.sh"
@@ -121,11 +123,11 @@ for g in $(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]$' ~/.config/plasmashellrc 
   $W plasmashellrc --group PlasmaViews --group "Panel $g" --key panelOpacity 2
 done
 # Tatakai (si está instalado): transparente, esquinas y barra de desplazamiento a juego
-[ -f "$HOME/Aplicaciones/Tatakai/Tatakai.AppImage" ] && tema/tatakai/aplicar-tatakai.sh
+[ -f "$HOME/Aplicaciones/Tatakai/Tatakai.AppImage" ] && tema/apps/tatakai/aplicar-tatakai.sh
 # Steam (si Millennium está instalado): tema Tinta. Con Steam abierto no se toca, para no cortar una partida
 if [ -e /usr/lib/millennium/libmillennium_x64.so ]; then
-  if pgrep -x steam >/dev/null; then echo "Steam está abierto: ciérralo y ejecuta tema/steam/aplicar-steam.sh"
-  else tema/steam/aplicar-steam.sh; fi
+  if pgrep -x steam >/dev/null; then echo "Steam está abierto: ciérralo y ejecuta tema/apps/steam/aplicar-steam.sh"
+  else tema/apps/steam/aplicar-steam.sh; fi
 fi
 echo tinta > "$P/actual"
 cambiar-escritorio --guardar

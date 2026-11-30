@@ -1,8 +1,8 @@
 # Steam con el aspecto de Tinta
 
 ```
-tema/steam/instalar-millennium.sh   # una vez (pide sudo)
-tema/steam/aplicar-steam.sh         # instala y activa el tema; reinicia Steam si estaba abierto
+tema/apps/steam/instalar-millennium.sh   # una vez (pide sudo)
+tema/apps/steam/aplicar-steam.sh         # instala y activa el tema; reinicia Steam si estaba abierto
 ```
 
 Usa [Millennium](https://github.com/SteamClientHomebrew/Millennium), que inyecta CSS/JS en la interfaz
