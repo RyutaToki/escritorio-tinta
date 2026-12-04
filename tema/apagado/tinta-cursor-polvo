@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Tinta · el cursor también se deshace en polvo al apagar.
+
+KWin no deja ocultar el cursor desde un efecto en JS, así que esto abre una capa transparente a pantalla completa
+en cada monitor que pone el cursor en blanco (BlankCursor) y dibuja en su lugar una copia del cursor del tema
+(Bibata-Tinta, leído del archivo xcursor). Cuando recibe una línea por la entrada estándar («polvo»), la copia se
+deshace con el mismo shader que los widgets (polvo.frag.qsb) y la capa se queda puesta, con el cursor oculto, hasta
+que la maten. Lo lanza `tinta-despedida`.
+"""
+import os
+import signal
+import struct
+import sys
+
+from PySide6.QtCore import Property, QObject, QSocketNotifier, QUrl, Signal, Slot
+from PySide6.QtGui import QGuiApplication, QImage
+from PySide6.QtQml import QQmlApplicationEngine
+
+DATOS = os.path.expanduser("~/.local/share/escritorio-tinta")
+CACHE = os.path.expanduser("~/.cache/escritorio-tinta")
+TEMA = "Bibata-Tinta"
+TAM = 24
+
+
+def cursor_png():
+    """Extrae del xcursor `left_ptr` la imagen del tamaño TAM; devuelve (ruta png, hotspot x, hotspot y)."""
+    for base in ("~/.local/share/icons", "~/.icons", "/usr/share/icons"):
+        ruta = os.path.join(os.path.expanduser(base), TEMA, "cursors", "left_ptr")
+        if os.path.exists(ruta):
+            break
+    else:
+        return None
+    with open(ruta, "rb") as f:
+        datos = f.read()
+    _, cab, _, n = struct.unpack_from("<4sIII", datos, 0)
+    tocs = [struct.unpack_from("<III", datos, 16 + i * 12) for i in range(n)]
+    imagenes = [(sub, pos) for tipo, sub, pos in tocs if tipo == 0xFFFD0002]
+    sub, pos = min(imagenes, key=lambda e: (abs(e[0] - TAM), e[0]))
+    _, _, _, _, ancho, alto, hx, hy, _ = struct.unpack_from("<IIIIIIIII", datos, pos)
+    pixeles = datos[pos + 36: pos + 36 + ancho * alto * 4]
+    img = QImage(pixeles, ancho, alto, ancho * 4, QImage.Format_ARGB32_Premultiplied).copy()
+    os.makedirs(CACHE, exist_ok=True)
+    png = os.path.join(CACHE, f"cursor-{sub}.png")
+    img.save(png)
+    return png, hx, hy
+
+
+QML = r"""
+import QtQuick
+import QtQuick.Window
+
+Instantiator {
+    model: Qt.application.screens
+    delegate: Window {
+        id: capa
+        required property var modelData
+        screen: modelData
+        x: modelData.virtualX; y: modelData.virtualY
+        width: modelData.width; height: modelData.height
+        color: "transparent"
+        flags: Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint
+        visibility: Window.FullScreen
+        title: "Tinta cursor"
+
+        MouseArea {
+            id: raton
+            anchors.fill: parent
+            hoverEnabled: true
+            acceptedButtons: Qt.NoButton
+            cursorShape: Qt.BlankCursor
+        }
+
+        // El cursor falso va abajo a la izquierda de una caja con hueco a la derecha y arriba, por donde se lleva
+        // el viento los granos (el shader no pinta nada fuera de su caja).
+        Item {
+            id: caja
+            readonly property int hueco: 180
+            visible: raton.containsMouse || polvo.progreso > 0
+            x: raton.mouseX - control.hx; y: raton.mouseY - control.hy - hueco
+            width: imagen.width + hueco; height: imagen.height + hueco
+
+            Item {
+                id: contenido
+                anchors.fill: parent
+                Image { id: imagen; source: control.png; y: caja.hueco; smooth: false }
+            }
+            ShaderEffectSource { id: textura; sourceItem: contenido; hideSource: true; visible: false }
+            ShaderEffect {
+                id: polvo
+                anchors.fill: parent
+                property var fuente: textura
+                property real progreso: 0
+                property size tam: Qt.size(width, height)
+                property real sentidoY: 1
+                fragmentShader: control.shader
+                NumberAnimation on progreso { id: anim; running: false; from: 0; to: 1.12; duration: 1500 }
+                Connections { target: control; function onDeshacer() { anim.start() } }
+            }
+        }
+    }
+}
+"""
+
+
+class Control(QObject):
+    deshacer = Signal()
+
+    def __init__(self, png, hx, hy):
+        super().__init__()
+        self._png, self._hx, self._hy = png, hx, hy
+
+    png = Property(str, lambda s: QUrl.fromLocalFile(s._png).toString(), constant=True)
+    hx = Property(int, lambda s: s._hx, constant=True)
+    hy = Property(int, lambda s: s._hy, constant=True)
+    shader = Property(str, lambda s: QUrl.fromLocalFile(os.path.join(DATOS, "polvo.frag.qsb")).toString(), constant=True)
+
+    @Slot()
+    def leer(self):
+        linea = sys.stdin.readline()
+        if linea.strip() == "polvo":
+            self.deshacer.emit()
+        elif not linea:
+            self._aviso.setEnabled(False)  # se cerró la entrada: la capa sigue hasta que la maten
+
+
+def main():
+    signal.signal(signal.SIGINT, signal.SIG_DFL)
+    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+    os.environ.setdefault("QT_QPA_PLATFORM", "wayland")
+    QGuiApplication.setDesktopFileName("tinta-cursor")
+    app = QGuiApplication(sys.argv)
+    app.setApplicationName("tinta-cursor")
+    datos = cursor_png()
+    if not datos:
+        print("No encuentro el cursor del tema", flush=True)
+        return 1
+    control = Control(*datos)
+    control._aviso = QSocketNotifier(sys.stdin.fileno(), QSocketNotifier.Read)
+    control._aviso.activated.connect(control.leer)
+    motor = QQmlApplicationEngine()
+    motor.rootContext().setContextProperty("control", control)
+    motor.loadData(QML.encode())
+    if not motor.rootObjects():
+        return 1
+    print("lista", flush=True)
+    return app.exec()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

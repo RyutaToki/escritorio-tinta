@@ -131,4 +131,7 @@ PlasmoidItem {
         Text { anchors.centerIn: parent; text: b.texto; color: b.principal ? "#fff" : T.texto; font.family: T.fuente; font.pixelSize: 12; font.weight: Font.DemiBold }
         MouseArea { id: ma; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.pulsado() }
     }
+
+    // Al apagar, cuando ya se han cerrado las ventanas, el widget se deshace en polvo (ver comun/Polvo.qml).
+    Polvo { objetivo: root.fullRepresentationItem; retraso: 0 }
 }

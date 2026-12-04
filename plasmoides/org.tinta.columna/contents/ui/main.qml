@@ -336,4 +336,7 @@ PlasmoidItem {
         Keys.onReturnPressed: c.enviar(); Keys.onEnterPressed: c.enviar()
         Keys.onEscapePressed: c.focus = false
     }
+
+    // Al apagar, cuando ya se han cerrado las ventanas, el widget se deshace en polvo (ver comun/Polvo.qml).
+    Polvo { objetivo: root.fullRepresentationItem; retraso: 200 }
 }

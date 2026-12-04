@@ -1,0 +1,11 @@
+[Unit]
+Description=Cerrar todos los programas al apagar o reiniciar (evita el aviso de "algo se está ejecutando")
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/cierre-al-apagar
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

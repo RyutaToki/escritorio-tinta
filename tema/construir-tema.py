@@ -46,10 +46,12 @@ def svg(out, ancho, alto):
 def tinta(op): return f'fill="{TINTA}" fill-opacity="{op}"'
 NEGRO = 'fill="#000"'
 
-def panel(op):
-    """Dock (y cualquier panel); el panel de arriba (north) es invisible para que solo se vea la isla."""
+def panel(op, norte=True):
+    """Dock (y cualquier panel). Con norte=False el panel de arriba (north) es invisible: es la variante solid/,
+    que solo usa la isla (panel opaco), para que solo se vea ella. El dock de arriba del 2º monitor es translúcido
+    y usa translucent/, donde north es cristal como el dock de abajo."""
     out, R = [], 16   # el dock mide 62 px: dos esquinas de más de ~20 no caben y Plasma las descoloca
-    for n, (pref, vis) in enumerate([("", True), ("south-", True), ("east-", True), ("west-", True), ("north-", False)]):
+    for n, (pref, vis) in enumerate([("", True), ("south-", True), ("east-", True), ("west-", True), ("north-", norte)]):
         marco(out, pref, 0, n * 100, R, 9 if vis else 0, tinta(op), vis)
         marco(out, "mask-" + pref, 120, n * 100, R, None, NEGRO, vis)
         if not vis:   # máscara vacía = KWin desenfoca/contrasta toda la ventana (el rectángulo gris tras la isla): 1 px basta
@@ -74,16 +76,31 @@ def tareas():
         marco(out, pref, 0, n * 60, R, 2, relleno, vis)
     return svg(out, 100, 300)
 
-def pestanas():
-    """Indicador de applet desplegado. Arriba (la isla) nada; en el dock, el mismo resalte suave que las tareas."""
-    out, R = [], 12
+def pestanas(norte=True):
+    """Indicador de applet desplegado (p. ej. el menú de aplicaciones del dock): la misma píldora naranja
+    de 10x4 que el dock pone bajo la app activa, centrada y a 1 px del borde inferior, en vez de un resalte.
+    9-slice: columnas laterales de C px transparentes, así el tramo central (applet de 44 px) mide 6 px + 2 remates."""
+    out, C, T, B, M = [], 19, 4, 6, 8
+    pil = 'fill="#e2582c"'
+    def caja(pref, i, x, y, w, h, dentro=""):
+        out.append(f'<g id="{pref}{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="#000" fill-opacity="0"/>{dentro}</g>')
     for n, pref in enumerate(["north-", "south-", "east-", "west-"]):
-        marco(out, pref + "active-tab-", 0, n * 60, R, 2, 'fill="#ffffff" fill-opacity="0.14"', pref != "north-")
+        pref += "active-tab-"; v = norte or not pref.startswith("north-")
+        oy = n * 60; x1, x2 = C, C + M; y1, y2 = oy + T, oy + T + M; cy = y2 + B - 3
+        caja(pref, "topleft", 0, oy, C, T); caja(pref, "top", x1, oy, M, T); caja(pref, "topright", x2, oy, C, T)
+        caja(pref, "left", 0, y1, C, M); caja(pref, "center", x1, y1, M, M); caja(pref, "right", x2, y1, C, M)
+        caja(pref, "bottomleft", 0, y2, C, B, f'<path d="M{C},{cy-2} A2,2 0 0 0 {C},{cy+2} Z" {pil}/>' if v else "")
+        caja(pref, "bottom", x1, y2, M, B, f'<rect x="{x1}" y="{cy-2}" width="{M}" height="4" {pil}/>' if v else "")
+        caja(pref, "bottomright", x2, y2, C, B, f'<path d="M{x2},{cy-2} A2,2 0 0 1 {x2},{cy+2} Z" {pil}/>' if v else "")
+        for i, x, y, w, h in [("hint-top-margin", 60, oy, 1, 2), ("hint-bottom-margin", 62, oy, 1, 2),
+                              ("hint-left-margin", 64, oy, 2, 1), ("hint-right-margin", 64, oy + 4, 2, 1)]:
+            caja(pref, i, x, y, w, h)
     return svg(out, 100, 240)
 
 for variante, op_panel, op_dlg in [("", 0.30, CRISTAL), ("translucent/", 0.30, CRISTAL), ("solid/", 0.80, 0.94)]:
-    archivos = {"widgets/panel-background.svg": panel(op_panel), "dialogs/background.svg": dialogo(op_dlg),
-                "widgets/tooltip.svg": dialogo(min(op_dlg + 0.2, 0.94), R=12, margen=8), "widgets/tasks.svg": tareas(), "widgets/tabbar.svg": pestanas()}
+    norte = variante != "solid/"
+    archivos = {"widgets/panel-background.svg": panel(op_panel, norte), "dialogs/background.svg": dialogo(op_dlg),
+                "widgets/tooltip.svg": dialogo(min(op_dlg + 0.2, 0.94), R=12, margen=8), "widgets/tasks.svg": tareas(), "widgets/tabbar.svg": pestanas(norte)}
     for ruta, contenido in archivos.items():
         p = os.path.join(BASE, variante, ruta); os.makedirs(os.path.dirname(p), exist_ok=True)
         open(p, "w").write(contenido)

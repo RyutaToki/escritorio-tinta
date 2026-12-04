@@ -29,18 +29,23 @@ python3 -I tema/construir-kvantum.py >/dev/null
 mkdir -p ~/.config/Kvantum && rm -rf ~/.config/Kvantum/TintaGlass && cp -a tema/TintaGlass ~/.config/Kvantum/TintaGlass
 mkdir -p ~/.config/Kvantum; printf '[General]\ntheme=TintaGlass\n' > ~/.config/Kvantum/kvantum.kvconfig
 $W plasmarc --group Theme --key name tinta
-# Cursor propio (tinta negra, filo crema, detalles naranja)
+# Cursor: Bibata-Tinta (Bibata Modern en tinta, filo crema y acento naranja). Tinta-cursor (el propio, generado) queda instalado como alternativa.
 python3 -I tema/construir-cursor.py >/dev/null
-rm -rf ~/.local/share/icons/Tinta-cursor && cp -a tema/cursor/Tinta-cursor ~/.local/share/icons/ && mkdir -p ~/.icons && ln -sfn ~/.local/share/icons/Tinta-cursor ~/.icons/Tinta-cursor
-$W kcminputrc --group Mouse --key cursorTheme Tinta-cursor
+mkdir -p ~/.icons
+for c in Tinta-cursor Bibata-Tinta; do
+  rm -rf ~/.local/share/icons/$c && cp -a tema/cursor/$c ~/.local/share/icons/ && ln -sfn ~/.local/share/icons/$c ~/.icons/$c
+done
+$W kcminputrc --group Mouse --key cursorTheme Bibata-Tinta
 # KWin: desenfoque fuerte, esquinas redondeadas, decoración Breeze; fuera los efectos/scripts de ESTACIÓN
 # Desenfoque: Better Blur DX (AUR kwin-effects-better-blur-dx) en vez del de KWin, forzado en todas las ventanas
 # (así Dolphin y las apps Kvantum translúcidas también son de cristal). Si no está instalado, el de KWin.
 if [ -e /usr/lib/qt6/plugins/kwin/effects/plugins/better_blur_dx.so ]; then
   $W kwinrc --group Plugins --key blurEnabled false
   $W kwinrc --group Plugins --key better_blur_dxEnabled true
-  for kv in BlurStrength=13 NoiseStrength=2 CornerRadius=10 BlurMatching=false BlurNonMatching=true WindowClasses=steam BlurMenus=true BlurDocks=false; do
+  for kv in BlurStrength=13 NoiseStrength=2 CornerRadius=10 BlurMatching=false BlurNonMatching=true BlurMenus=true BlurDocks=false; do
     $W kwinrc --group Effect-better-blur-dx --key "${kv%%=*}" "${kv#*=}"; done
+  # Clases que se tratan al revés (sin desenfoque): Steam y la capa del cursor de la despedida al apagar
+  $W kwinrc --group Effect-better-blur-dx --key WindowClasses "$(printf 'steam\ntinta-cursor')"
 else
   $W kwinrc --group Plugins --key blurEnabled true
 fi
@@ -60,7 +65,8 @@ journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a dif
   && echo "AVISO: Rounded Corners no carga con este KWin. Ejecuta tema/kwin/reconstruir-esquinas.sh"
 for x in neongrid-entornos neongrid-juegos neongrid_halo; do $W kwinrc --group Plugins --key ${x}Enabled false; done
 # Minimizar con lámpara mágica; cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
-mkdir -p ~/.local/share/kwin/effects && rm -rf ~/.local/share/kwin/effects/tinta-desintegrar && cp -a tema/kwin/tinta-desintegrar ~/.local/share/kwin/effects/
+mkdir -p ~/.local/share/kwin/effects
+for e in tinta-desintegrar tinta-apagado; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
 $W kwinrc --group Plugins --key magiclampEnabled true
 $W kwinrc --group Plugins --key squashEnabled false
 $W kwinrc --group Plugins --key scaleEnabled false
@@ -76,12 +82,16 @@ $W kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image
 $W kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$FONDO"
 $W kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key FillMode 2
 qdbus6 org.kde.KWin /KWin reconfigure >/dev/null; cambiar-escritorio --efectos
+# El esquema tiene que estar instalado para que plasma-apply-colorscheme lo encuentre (si no, se quedaban los colores de ESTACIÓN)
+# y, si kdeglobals ya dice «Tinta» (lo escribe arriba), no aplica nada: se pasa antes por BreezeDark para forzarlo.
+mkdir -p ~/.local/share/color-schemes && cp -f tema/Tinta.colors ~/.local/share/color-schemes/
+plasma-apply-colorscheme BreezeDark >/dev/null 2>&1
 plasma-apply-colorscheme Tinta >/dev/null 2>&1
 python3 -I tema/construir-tema.py >/dev/null
 rm -rf ~/.cache/plasma_theme_tinta* ~/.cache/ksvg-elements ~/.cache/plasmashell/qmlcache
 mkdir -p ~/.local/share/plasma/desktoptheme && rm -rf ~/.local/share/plasma/desktoptheme/tinta && cp -a tema/plasma-tinta ~/.local/share/plasma/desktoptheme/tinta
 plasma-apply-desktoptheme tinta >/dev/null 2>&1
-plasma-apply-cursortheme Tinta-cursor >/dev/null 2>&1
+plasma-apply-cursortheme Bibata-Tinta >/dev/null 2>&1
 /usr/lib/plasma-changeicons Tinta >/dev/null 2>&1
 # Konsole: perfil Tinta, pestañas de cristal solo cuando hay más de una, sin barras ni menú
 # (konsolerc va en los perfiles del selector; si el de fuera aún no lo tenía, se guarda ahora el actual)
@@ -96,6 +106,8 @@ $W konsolerc --group TabBar --key CloseTabButton None
 $W konsolerc --group TabBar --key ExpandTabWidth false
 $W konsolerc --group TabBar --key TabBarUseUserStyleSheet true
 $W konsolerc --group TabBar --key TabBarUserStyleSheetFile "file://$PWD/tema/konsole/pestanas.css"
+# Discord (Vesktop + Vencord): tema Tinta
+tema/apps/discord/aplicar-discord.sh
 $W breezerc --group Common --key OutlineCloseButton false
 $W breezerc --group Windeco --key DrawTitleBarSeparator false
 # El RGB de ESTACIÓN no debe arrancar con la sesión cuando el escritorio es Tinta (cambia cursor y acento)
@@ -115,6 +127,8 @@ cp -f tema/rgb/tinta-rgb.service ~/.config/systemd/user/tinta-rgb.service
 systemctl --user daemon-reload
 systemctl --user enable tinta-rgb.service 2>/dev/null
 "$P/tinta/al-entrar.sh"
+# Apagado: cierra los programas que bloquean (Steam) y despide el escritorio en polvo
+tema/apagado/instalar-apagado.sh
 # Disposición
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat tema/disposicion.js)"
 sleep 2

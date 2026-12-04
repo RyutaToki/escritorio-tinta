@@ -25,11 +25,11 @@ done
 # Todas las apps en oscuro: GTK/GNOME (gsettings no va en los perfiles) y el portal, que se lo dice a Firefox, Electron, Flatpak...
 gsettings set org.gnome.desktop.interface color-scheme prefer-dark 2>/dev/null
 gsettings set org.gnome.desktop.interface gtk-theme Breeze-Dark 2>/dev/null
-gsettings set org.gnome.desktop.interface cursor-theme Tinta-cursor 2>/dev/null
+gsettings set org.gnome.desktop.interface cursor-theme Bibata-Tinta 2>/dev/null
 for f in "$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"; do
   kwriteconfig6 --file "$f" --group Settings --key gtk-application-prefer-dark-theme true
   kwriteconfig6 --file "$f" --group Settings --key gtk-theme-name Breeze-Dark
-  kwriteconfig6 --file "$f" --group Settings --key gtk-cursor-theme-name Tinta-cursor
+  kwriteconfig6 --file "$f" --group Settings --key gtk-cursor-theme-name Bibata-Tinta
 done
 systemctl --user restart plasma-xdg-desktop-portal-kde.service 2>/dev/null
 # Firefox oscuro y con los colores de Tinta (se aplica al reabrirlo)

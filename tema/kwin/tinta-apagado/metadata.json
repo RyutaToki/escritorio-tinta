@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tinta" }],
+        "Category": "Appearance",
+        "Description": "Despedida al apagar: el dock y luego el fondo de pantalla se deshacen en polvo y la pantalla queda en negro. Lo carga tinta-despedida; no se activa a mano.",
+        "EnabledByDefault": false,
+        "Id": "tinta-apagado",
+        "License": "GPL",
+        "Name": "Despedida al apagar (Tinta)"
+    },
+    "X-KDE-Ordering": 61,
+    "X-Plasma-API": "javascript"
+}

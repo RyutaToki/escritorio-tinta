@@ -1,0 +1,17 @@
+[Unit]
+Description=Despedida de Tinta: al apagar, widgets, dock y fondo se deshacen en polvo antes de cerrar Plasma
+# Al parar la sesión, systemd para las unidades en orden inverso: esta se para (y ejecuta ExecStop)
+# antes que plasmashell y KWin, así que la animación se ve con el escritorio todavía vivo.
+PartOf=graphical-session.target
+After=graphical-session.target plasma-plasmashell.service plasma-kwin_wayland.service dbus.service
+
+[Service]
+# El proceso principal retiene un bloqueo "delay" de logind: sin él, logind apaga (y quita la pantalla a KWin)
+# en cuanto Plasma lo pide, y la despedida se ejecutaría sin verse.
+Type=simple
+ExecStart=%h/.local/bin/tinta-despedida --retener
+ExecStop=%h/.local/bin/tinta-despedida
+TimeoutStopSec=25
+
+[Install]
+WantedBy=graphical-session.target

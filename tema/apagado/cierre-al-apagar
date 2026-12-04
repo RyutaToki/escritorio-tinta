@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Cierra todos los programas abiertos cuando se apaga, reinicia o cierra la sesión del PC.
+
+KDE pide a cada programa que se cierre y espera; algunos (Steam sobre todo) no responden
+y el apagado se queda parado con el aviso de "hay algo ejecutándose".
+
+Este servicio vigila el bus de la sesión: cuando aparece org.kde.Shutdown (KDE lo arranca solo
+cuando el apagado ya está confirmado, no al abrir el diálogo de apagar), hace esto:
+  1. Steam: `steam -shutdown`, su forma limpia de salir (guarda la nube, cierra descargas).
+  2. Espera ESPERA_LIMPIA segundos a que todo se cierre por las buenas.
+  3. Lo que siga abierto recibe SIGTERM (cierre normal), y lo que aún resista, SIGKILL.
+Solo toca programas de usuario (unidades app-* y Steam), nunca servicios del sistema.
+
+Prueba sin apagar: `cierre-al-apagar --simular` y, desde otra terminal, ocupar el nombre
+indicado con --nombre; solo muestra lo que cerraría.
+"""
+import argparse
+import os
+import subprocess
+import sys
+import threading
+import time
+
+from gi.repository import Gio, GLib
+
+ESPERA_LIMPIA = 8   # segundos para que los programas se cierren solos
+ESPERA_TERM = 5     # segundos tras SIGTERM antes de SIGKILL
+
+# Marca que lee el widget Isla: con "1" oculta su ventana flotante, que KWin no puede cerrar y que,
+# si sigue abierta, para el apagado con "No se han cerrado: Plasma".
+MARCA_APAGADO = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "tinta-apagando")  # en tmpfs: cada arranque empieza sin marca
+
+
+def marcar_apagado(valor, simular=False):
+    if simular:
+        log(f"(simulación) marca de apagado -> {valor}")
+        return
+    try:
+        os.makedirs(os.path.dirname(MARCA_APAGADO), exist_ok=True)
+        with open(MARCA_APAGADO, "w") as f:
+            f.write(valor)
+    except OSError as e:
+        log(f"No se pudo escribir la marca de apagado: {e}")
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def unidades_de_programas():
+    salida = subprocess.run(
+        ["systemctl", "--user", "list-units", "--state=running", "--no-legend", "--plain",
+         "app-*", "steam-*", "run-*"],
+        capture_output=True, text=True).stdout
+    unidades = [l.split()[0] for l in salida.splitlines() if l.strip()]
+    # nunca tocar las piezas de KDE que llevan a cabo el propio apagado
+    return [u for u in unidades if not any(x in u for x in ("Shutdown", "LogoutPrompt", "plasma", "ksmserver"))]
+
+
+def steam_abierto():
+    return subprocess.run(["pgrep", "-x", "steam"], capture_output=True).returncode == 0
+
+
+def cerrar_todo(simular):
+    log("Apagado en marcha: cerrando programas")
+    marcar_apagado("1", simular)
+    if steam_abierto():
+        log("Steam abierto -> steam -shutdown")
+        if not simular:
+            subprocess.Popen(["steam", "-shutdown"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    if not simular:
+        time.sleep(ESPERA_LIMPIA)
+
+    for senal in ("SIGTERM", "SIGKILL"):
+        quedan = unidades_de_programas()
+        if steam_abierto():
+            log(f"{senal} -> steam")
+            if not simular:
+                subprocess.run(["pkill", "-" + senal[3:], "-x", "steam"])
+        for u in quedan:
+            log(f"{senal} -> {u}")
+            if not simular:
+                subprocess.run(["systemctl", "--user", "kill", "--signal=" + senal, u])
+        if simular or not quedan:
+            break
+        time.sleep(ESPERA_TERM)
+    log("Listo")
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("--nombre", default="org.kde.Shutdown")
+    p.add_argument("--simular", action="store_true", help="solo muestra lo que cerraría")
+    args = p.parse_args()
+
+    marcar_apagado("0", args.simular)   # por si quedó a "1" de una sesión anterior
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+    lanzado = threading.Event()
+
+    def cambio(_c, _s, _p, _i, _sig, params):
+        nombre, _viejo, nuevo = params.unpack()
+        if nombre == args.nombre and nuevo and not lanzado.is_set():
+            lanzado.set()
+            threading.Thread(target=cerrar_todo, args=(args.simular,), daemon=True).start()
+        elif nombre == args.nombre and not nuevo:
+            lanzado.clear()   # si el apagado se cancela y se repite, volver a actuar
+            marcar_apagado("0", args.simular)   # y que la isla vuelva a verse
+
+    bus.signal_subscribe("org.freedesktop.DBus", "org.freedesktop.DBus", "NameOwnerChanged",
+                         "/org/freedesktop/DBus", args.nombre, Gio.DBusSignalFlags.NONE, cambio)
+    log(f"Vigilando {args.nombre}" + (" (simulación)" if args.simular else ""))
+    GLib.MainLoop().run()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,17 +1,104 @@
 # Escritorio Tinta
 
-Tema de escritorio KDE Plasma 6 de estilo *Liquid Glass*, intercambiable con ESTACIÓN (neon-grid) mediante el selector.
+**Un escritorio KDE Plasma 6 de cristal líquido, tinta oscura y acento naranja.**
 
-- `aplicar-tinta.sh` — construye e instala todo el tema y lo aplica.
-- `selector/` — `cambiar-escritorio` y los hooks de entrada/salida de Tinta.
-- `plasmoides/` — isla de Claude, dock, columna (calendario + Claude) y rendimiento; `instalar-plasmoides.sh` los instala.
-- `tema/` — generadores del tema Plasma, Kvantum (TintaGlass), iconos, cursor, efecto KWin de desintegración, Konsole y pantalla de inicio de sesión.
-- `bin/` — utilidades que usan los widgets.
-- `tema/apps/` — aplicaciones a juego con Tinta, cada una en su carpeta con su README:
-  - `firefox/` — navegador de cristal: ventana translúcida, páginas internas y YouTube.
-  - `tatakai/` — ventana transparente, esquinas, barra de desplazamiento parcheada y paleta Tinta.
-  - `steam/` — tema Tinta con Millennium para el cliente, la biblioteca y la tienda.
-- `tema/rgb/` — RGB de Tinta con OpenRGB al iniciar sesión: ratón y teclado en `#e2582c`, placa y gráfica apagadas (`tinta-rgb.sh` + servicio).
-- `tema/kwin/reconstruir-esquinas.sh` — recompila Rounded Corners cuando el paquete no carga con el KWin instalado.
+Tinta convierte Plasma en un escritorio coherente de arriba abajo: paneles y ventanas de cristal
+esmerilado, widgets propios hechos en QML, un dock con indicadores animados, iconos y cursor a juego,
+aplicaciones (Firefox, Steam, Discord, Tatakai) retocadas con la misma paleta, RGB de los periféricos
+sincronizado y hasta una despedida al apagar en la que el escritorio se deshace en polvo.
+Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre los dos.
 
-Requisitos: Plasma 6, Kvantum, kwin-effects-better-blur-dx, kwin-effect-rounded-corners (o `-git`), rsvg-convert, xcursorgen y, para Tatakai, squashfs-tools; para el RGB, openrgb; para Steam, Millennium (`tema/apps/steam/instalar-millennium.sh`).
+![Escritorio Tinta](capturas/escritorio.jpg)
+
+<p align="center">
+  <img src="capturas/dock-menu.jpg" width="49%" alt="Dock y menú de aplicaciones">
+  <img src="capturas/widgets.jpg" width="25%" alt="Widgets de la columna">
+  <img src="capturas/rendimiento.jpg" width="22%" alt="Widget de rendimiento">
+</p>
+
+![Konsole de cristal](capturas/konsole.jpg)
+
+## Paleta
+
+| | Color | Uso |
+|---|---|---|
+| ![](https://placehold.co/16x16/e2582c/e2582c.png) | `#e2582c` | acento: botones, selección, app activa, RGB |
+| ![](https://placehold.co/16x16/f08a5d/f08a5d.png) | `#f08a5d` | acento claro |
+| ![](https://placehold.co/16x16/141216/141216.png) | `#141216` | fondo de ventana |
+| ![](https://placehold.co/16x16/0e0d10/0e0d10.png) | `#0e0d10` | tinta (lo más oscuro) |
+| ![](https://placehold.co/16x16/f3efe9/f3efe9.png) | `#f3efe9` | texto crema |
+| ![](https://placehold.co/16x16/b9b1a8/b9b1a8.png) | `#b9b1a8` | texto apagado |
+
+## Qué incluye
+
+### Plasma
+- **Tema Plasma `tinta`** (`tema/construir-tema.py` → `tema/plasma-tinta/`): paneles, diálogos y tooltips de
+  cristal con esquinas redondeadas, piezas estiradas sin costuras. El widget desplegado del dock (el menú de
+  aplicaciones) se marca con la misma píldora naranja que la app activa, en vez de un resalte rectangular.
+- **Kvantum `TintaGlass`** (`tema/construir-kvantum.py`): apps Qt translúcidas que Better Blur DX desenfoca.
+- **Esquema de color** `tema/Tinta.colors`, **Konsole** (perfil, colores y pestañas de cristal) e
+  **inicio de sesión** (`tema/inicio-sesion.sh`).
+- **Iconos `Tinta`** (`tema/construir-iconos.py`): baldosas redondeadas en tinta con glifo crema.
+- **Disposición** (`tema/disposicion.js`): isla arriba, dock abajo y copia del dock oculta en el monitor de arriba.
+
+### Widgets propios (`plasmoides/`)
+- **Isla** (`org.tinta.isla`): píldora flotante arriba con el estado de Claude y un chat rápido.
+- **Dock** (`org.tinta.dock`): lanzadores y ventanas agrupadas por app, punto crema para abierta, píldora
+  naranja para activa y estela animada mientras arranca.
+- **Columna** (`org.tinta.columna`): reloj, semana con notas, reproductor y caja para preguntar a Claude.
+- **Rendimiento** (`org.tinta.rendimiento`): CPU, RAM y GPU, con botones para liberar memoria y borrar caché.
+- `_comun/`: piezas compartidas (cristal, barras, punto que late, Clawd y el **polvo** del apagado);
+  `instalar-plasmoides.sh` las copia en cada widget y los instala.
+
+### Cursor
+
+![Cursor Bibata-Tinta](capturas/cursor.png)
+
+- **`Bibata-Tinta`** (`tema/cursor/Bibata-Tinta`), el que se usa: Bibata Modern teñido de tinta con filo
+  naranja. `aplicar-tinta.sh` lo instala y lo pone en Plasma, GTK y GNOME (`selector/tinta/al-entrar.sh`).
+- **`Tinta-cursor`** (`tema/construir-cursor.py`): cursor propio generado desde SVG (tinta, filo crema, detalles
+  naranja), instalado como alternativa.
+
+### KWin
+- **`tinta-desintegrar`**: las ventanas se deshacen en polvo al cerrarse (shader propio).
+- **`tinta-apagado`**: el dock y el fondo se deshacen al apagar (lo carga la despedida, no se activa a mano).
+- Better Blur DX forzado en todas las ventanas, Rounded Corners y decoración Breeze sin separadores.
+
+### Despedida al apagar (`tema/apagado/`)
+Al confirmar el apagado, el escritorio se despide por fases: las ventanas se cierran en polvo, luego los widgets,
+después el dock, el fondo y el cursor, y la pantalla queda en negro.
+- `cierre-al-apagar` (+ servicio): detecta el apagado confirmado, cierra Steam y las apps que lo bloqueaban y
+  marca `/run/user/$UID/tinta-apagando` para que la isla oculte su ventana.
+- `tinta-despedida` (+ servicio): dirige la animación; retiene un bloqueo *delay* de logind para que se vea
+  (`logind-tinta-despedida.conf` sube el límite a 15 s). Ensayo sin apagar: `tinta-despedida --ensayo`.
+- `tinta-cursor-polvo`: capa transparente con una copia del cursor que también se deshace.
+- `instalar-apagado.sh` lo instala todo.
+
+### Aplicaciones a juego (`tema/apps/`)
+- **Firefox**: ventana de cristal, páginas internas y YouTube en Tinta.
+- **Steam**: tema para Millennium (cliente, biblioteca y tienda).
+- **Discord**: tema para Vesktop/Vencord con ventana translúcida (`aplicar-discord.sh`).
+- **Tatakai**: ventana transparente, barra de desplazamiento y paleta.
+
+### Más
+- `tema/rgb/`: ratón y teclado en `#e2582c` con OpenRGB al iniciar sesión; placa y gráfica apagadas.
+- `bin/`: utilidades de los widgets (puente con Claude Code, liberar memoria, limpiar caché de paquetes, notas).
+- `selector/`: `cambiar-escritorio` y los hooks de entrada/salida de Tinta.
+- `tema/kwin/reconstruir-esquinas.sh`: recompila Rounded Corners si el paquete no carga con el KWin instalado.
+
+## Instalación
+
+```bash
+git clone https://github.com/RyutaToki/escritorio-tinta.git
+cd escritorio-tinta
+./instalar-plasmoides.sh
+./aplicar-tinta.sh
+```
+
+`aplicar-tinta.sh` construye e instala el tema, iconos, cursor, Kvantum, efectos de KWin, Konsole, Discord,
+RGB y el apagado, y aplica la disposición. Las rutas al fondo de pantalla (`~/Imágenes/Fondos/tinta-fondo.jpg`)
+están en `aplicar-tinta.sh`, `tema/disposicion.js` y `plasmoides/_comun/Tema.js`.
+
+**Requisitos:** Plasma 6, Kvantum, `kwin-effects-better-blur-dx`, `kwin-effect-rounded-corners` (o `-git`),
+`rsvg-convert`, `xcursorgen`, PySide6 (cursor de la despedida); opcionales: `openrgb` (RGB), Millennium (Steam,
+`tema/apps/steam/instalar-millennium.sh`), Vesktop (Discord) y `squashfs-tools` (Tatakai).

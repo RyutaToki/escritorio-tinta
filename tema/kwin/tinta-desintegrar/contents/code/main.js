@@ -18,7 +18,7 @@ class Desintegrar {
     }
     static animable(w) {
         if (w.windowClass == "plasmashell plasmashell" || w.windowClass == "plasmashell org.kde.plasmashell") return w.hasDecoration;
-        if (fuera[w.windowClass]) return false;
+        if (fuera[w.windowClass] || w.windowClass.indexOf("tinta-cursor") >= 0) return false; // capa del cursor al apagar
         if (w.windowClass.indexOf("spectacle") >= 0 && !w.hasDecoration) return false;
         if (w.popupWindow || w.lockScreen || w.outline || !w.managed) return false;
         return w.hasDecoration || w.normalWindow || w.dialog;

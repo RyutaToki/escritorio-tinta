@@ -40,6 +40,11 @@ APPS = {
     # música: corcheas
     ("pear-desktop", "youtube-music", "com.github.th-ch.youtube-music"):
         ('<path d="M21 30.5V17.5l10-2.5v13"/><circle cx="18.5" cy="30.5" r="2.6"/><circle cx="28.5" cy="28" r="2.6"/>', None),
+    # Discord (Vesktop): bocadillo de chat con tres puntos
+    ("vesktop", "dev.vencord.Vesktop", "discord", "com.discordapp.Discord"):
+        ('<path d="M16.5 15.5h15a3 3 0 0 1 3 3v8.5a3 3 0 0 1-3 3h-8.2l-5 3.8v-3.8h-1.8a3 3 0 0 1-3-3v-8.5a3 3 0 0 1 3-3z"/>'
+         '<circle cx="19.5" cy="22.8" r="1.1" fill="#f3efe9" stroke="none"/><circle cx="24" cy="22.8" r="1.1" fill="#f3efe9" stroke="none"/>'
+         '<circle cx="28.5" cy="22.8" r="1.1" fill="#f3efe9" stroke="none"/>', None),
     # terminal: indicador y cursor
     ("utilities-terminal", "org.kde.konsole", "konsole"):
         ('<path d="M16 19.5l4.5 4.5-4.5 4.5"/><path d="M24.5 29h7"/>', None),
@@ -150,7 +155,13 @@ def nombres_papirus(patron):
     return vistos
 
 # ======================= Escritura =======================
-shutil.rmtree(BASE, ignore_errors=True)
+# Sin Papirus instalado solo se regeneran las apps: bandeja y carpetas salen de Papirus, y borrarlas
+# dejaría el tema sin ellas (se conservan las que ya hay en el repo).
+CON_PAPIRUS = os.path.isdir(PAPIRUS)
+if CON_PAPIRUS:
+    shutil.rmtree(BASE, ignore_errors=True)
+else:
+    shutil.rmtree(os.path.join(BASE, "apps"), ignore_errors=True)
 for sub in ("apps", "status"): os.makedirs(os.path.join(BASE, sub), exist_ok=True)
 n_apps = n_status = 0
 for nombres, (glifo, fondo) in APPS.items():
@@ -158,6 +169,7 @@ for nombres, (glifo, fondo) in APPS.items():
     for nom in nombres:
         open(os.path.join(BASE, "apps", nom + ".svg"), "w").write(svg); n_apps += 1
 hechos = set()
+if not CON_PAPIRUS: FAMILIAS = []
 for patron, dibujar in FAMILIAS:
     for nom in sorted(nombres_papirus(patron) | ({patron} if "*" not in patron else set())):
         if nom in hechos: continue
@@ -168,7 +180,7 @@ for patron, dibujar in FAMILIAS:
                 open(os.path.join(BASE, "status", v + ".svg"), "w").write(svg); hechos.add(v); n_status += 1
 # ---- Carpetas: las grafito de Papirus («black») con los tonos de Tinta y el símbolo en naranja ----
 COLOR_CARPETA = {"#3f3f3f": "#26222a", "#4f4f4f": "#36303b", "#dcdcdc": "#f3efe9", "#c2c2c2": "#e2582c"}
-TAMANOS = [16, 22, 24, 32, 48, 64]
+TAMANOS = [16, 22, 24, 32, 48, 64] if CON_PAPIRUS else []
 n_carpetas = 0
 for t in TAMANOS:
     dst = os.path.join(BASE, f"places-{t}"); shutil.rmtree(dst, ignore_errors=True); os.makedirs(dst)
@@ -183,7 +195,7 @@ for t in TAMANOS:
         for a, b in COLOR_CARPETA.items(): svg = re.sub(a, b, svg, flags=re.I)
         open(os.path.join(dst, os.path.basename(e)), "w").write(svg); n_carpetas += 1
 CARPETAS = "".join(f"\n[places-{t}]\nSize={t}\nType=Fixed\nContext=Places\n" for t in TAMANOS)
-open(os.path.join(BASE, "index.theme"), "w").write("""[Icon Theme]
+if CON_PAPIRUS: open(os.path.join(BASE, "index.theme"), "w").write("""[Icon Theme]
 Name=Tinta
 Comment=Iconos del escritorio Tinta (sobre Papirus-Dark)
 Inherits=Papirus-Dark,breeze-dark,hicolor

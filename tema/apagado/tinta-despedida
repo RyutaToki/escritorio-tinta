@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""Despedida de Tinta al apagar: secuencia de polvo antes de que se cierre Plasma.
+
+Lo ejecuta tinta-despedida.service al pararse (ExecStop). Ese servicio está ordenado después de plasmashell y
+KWin, así que systemd lo para ANTES que a ellos: mientras esto corre, el escritorio sigue vivo.
+Para entonces KDE ya ha cerrado las ventanas (cada una con el polvo de «tinta-desintegrar»). Orden:
+  1. espera a que terminen de deshacerse las últimas ventanas,
+  2. widgets: escribe "2" en la marca y los widgets de Tinta se deshacen en polvo (comun/Polvo.qml),
+  3. dock y 4. fondo de pantalla: carga el efecto de KWin «tinta-apagado»,
+  5. el cursor: `tinta-cursor-polvo` (lanzado al principio) lo tapa con una copia que ahora se deshace,
+  6. pantalla en negro un momento; luego termina y el apagado sigue.
+
+El apagado de verdad lo pide plasma-shutdown a logind sin esperar a que se pare la sesión, y logind
+quita la pantalla a KWin al momento.  Por eso el servicio corre `tinta-despedida --retener`: guarda un bloqueo
+"delay" de logind (InhibitDelayMaxSec=15 en /etc/systemd/logind.conf.d/tinta-despedida.conf) que hace esperar al
+apagado mientras el ExecStop pinta la despedida; al acabar, systemd mata el proceso y el bloqueo se suelta.
+
+Solo actúa si `cierre-al-apagar` marcó un apagado confirmado ("1"); si no (p. ej. la sesión se para por otra cosa),
+no hace nada.  Ensayo sin apagar: `tinta-despedida --ensayo` (al final lo devuelve todo a su sitio).
+"""
+import os
+import subprocess
+import sys
+import time
+
+from gi.repository import Gio, GLib
+
+MARCA = os.path.join(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"), "tinta-apagando")  # en tmpfs: cada arranque empieza sin marca
+FIN_VENTANAS = 1.6   # lo que tarda en deshacerse una ventana
+WIDGETS = 2.2        # sondeo (0,25 s) + escalonado (0,2 s) + 1,5 s de polvo
+DOCK_Y_FONDO = 4.4   # dock 1,5 s; el fondo empieza a 1,7 s y dura 2,6 s
+CURSOR = 1.6         # 1,5 s de polvo del cursor
+NEGRO = 1.2          # pantalla en negro antes de dejar seguir al apagado
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+def marca():
+    try:
+        with open(MARCA) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def escribir(valor):
+    os.makedirs(os.path.dirname(MARCA), exist_ok=True)
+    with open(MARCA, "w") as f:
+        f.write(valor)
+
+
+def efecto(metodo):
+    try:
+        bus = Gio.bus_get_sync(Gio.BusType.SESSION)
+        bus.call_sync("org.kde.KWin", "/Effects", "org.kde.kwin.Effects", metodo,
+                      GLib.Variant("(s)", ("tinta-apagado",)), None, Gio.DBusCallFlags.NONE, 3000, None)
+    except GLib.Error as e:
+        log(f"KWin {metodo}: {e.message}")
+
+
+def lanzar_cursor():
+    try:
+        return subprocess.Popen([os.path.expanduser("~/.local/bin/tinta-cursor-polvo")], stdin=subprocess.PIPE)
+    except OSError as e:
+        log(f"Cursor: {e}")
+        return None
+
+
+def retener():
+    """Proceso principal del servicio: guarda el bloqueo de logind hasta que lo maten."""
+    bus = Gio.bus_get_sync(Gio.BusType.SYSTEM)
+    res, fds = bus.call_with_unix_fd_list_sync(
+        "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "Inhibit",
+        GLib.Variant("(ssss)", ("shutdown", "Tinta", "Despedida en polvo antes de apagar", "delay")),
+        GLib.VariantType("(h)"), Gio.DBusCallFlags.NONE, 5000, None, None)
+    fd = fds.get(res.unpack()[0])  # mantenerlo abierto es lo que retrasa el apagado
+    log(f"Bloqueo de apagado (delay) retenido, fd {fd}")
+    GLib.MainLoop().run()
+
+
+def main():
+    if "--retener" in sys.argv:
+        return retener()
+    ensayo = "--ensayo" in sys.argv
+    if not ensayo and marca() != "1":
+        log("No es un apagado confirmado: nada que hacer")
+        return
+    log("Despedida: ventanas")
+    cursor = lanzar_cursor()  # arranca ya: tarda en abrir y así tapa el cursor antes de que haga falta
+    time.sleep(FIN_VENTANAS)
+    log("Despedida: widgets")
+    escribir("2")
+    time.sleep(WIDGETS)
+    log("Despedida: dock y fondo")
+    efecto("loadEffect")
+    time.sleep(DOCK_Y_FONDO)
+    log("Despedida: cursor")
+    if cursor:
+        try:
+            cursor.stdin.write(b"polvo\n")
+            cursor.stdin.flush()
+        except OSError as e:
+            log(f"Cursor: {e}")
+    time.sleep(CURSOR + NEGRO)
+    if ensayo:
+        if cursor:
+            cursor.terminate()
+        efecto("unloadEffect")
+        escribir("0")
+        log("Ensayo terminado: todo restaurado")
+    else:
+        log("Despedida: lista, se apaga")
+
+
+if __name__ == "__main__":
+    main()

@@ -32,10 +32,29 @@ PlasmoidItem {
     Timer { interval: 5000; running: true; repeat: true; onTriggered: root.hora = Qt.formatTime(new Date(), "HH:mm") }
 
     readonly property string archivo: "/home/ryutatoki/.local/state/escritorio-tinta/claude.json"
+    // Al confirmar el apagado, `cierre-al-apagar` escribe "1" aquí (y "0" si se cancela; "2" es la fase de polvo). La ventana de la isla es una
+    // ventana flotante de plasmashell que KWin no sabe cerrar: si sigue visible, el apagado se para con
+    // "No se han cerrado: Plasma". Por eso se oculta ella sola.
+    readonly property string archivoApagado: "/run/user/1000/tinta-apagando"
+    property bool apagando: false
+    property bool arrancada: false
+    onApagandoChanged: {
+        if (apagando) ventana.visible = false
+        else if (arrancada) { root.colocar(); ventana.visible = true }
+    }
+    function leerApagado() {
+        if (!root.xhrLocal) { ex.connectSource("cat " + root.archivoApagado + " 2>/dev/null"); return }
+        var x = new XMLHttpRequest()
+        x.onreadystatechange = function () {
+            if (x.readyState === XMLHttpRequest.DONE) root.apagando = Number((x.responseText || "").trim()) >= 1
+        }
+        try { x.open("GET", "file://" + root.archivoApagado); x.send() } catch (e) {}
+    }
     P5.DataSource {
         id: ex; engine: "executable"
         onNewData: (src, data) => {
-            if (src.indexOf("cat ") === 0) root.procesarEstado(data["stdout"] || "{}")
+            if (src.indexOf(root.archivoApagado) >= 0) root.apagando = Number((data["stdout"] || "").trim()) >= 1
+            else if (src.indexOf("cat ") === 0) root.procesarEstado(data["stdout"] || "{}")
             disconnectSource(src)
         }
     }
@@ -58,7 +77,7 @@ PlasmoidItem {
     function orden(o) { ex.connectSource(o + " # " + Date.now()) }
     function citar(t) { return "'" + t.replace(/'/g, "'\\''") + "'" }
     Timer { interval: root.pensando ? 450 : 900; running: true; repeat: true; triggeredOnStart: true
-        onTriggered: root.leerEstado() }
+        onTriggered: { root.leerEstado(); root.leerApagado() } }
 
     function enviar(t) {
         t = (t || "").trim(); if (!t || root.pensando) return
@@ -137,7 +156,7 @@ PlasmoidItem {
         ventana.x = Math.round(t.x - lienzo.width / 2)
         ventana.y = Math.round(t.y)
     }
-    Timer { interval: 1500; running: true; onTriggered: { root.colocar(); ventana.visible = true } }
+    Timer { interval: 1500; running: true; onTriggered: { root.arrancada = true; root.colocar(); ventana.visible = !root.apagando } }
     Timer { interval: 4000; running: !root.grande; repeat: true; onTriggered: root.colocar() }   // por si el panel se mueve
 
     function abrir() {
@@ -457,4 +476,7 @@ PlasmoidItem {
         MouseArea { id: m; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: b.pulsado() }
         QQC.ToolTip.visible: m.containsMouse; QQC.ToolTip.text: b.pista; QQC.ToolTip.delay: 600
     }
+
+    // Al apagar, cuando ya se han cerrado las ventanas, el widget se deshace en polvo (ver comun/Polvo.qml).
+    Polvo { objetivo: root.compactRepresentationItem; retraso: 0 }
 }

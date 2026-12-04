@@ -20,6 +20,7 @@ for (var i = 0; i < ds.length; i++) {
 var arriba = new Panel;
 arriba.location = "top"; arriba.height = 60; arriba.lengthMode = "fit"; arriba.alignment = "center";
 arriba.hiding = "windowsgobelow"; arriba.floating = true;
+arriba.opacity = "opaque"; // opaco = variante solid/ del tema, la única donde el borde superior es invisible
 var isla = arriba.addWidget("org.tinta.isla");
 isla.globalShortcut = "Meta+C";
 // Dock
@@ -47,3 +48,20 @@ bandeja.writeConfig("hiddenItems", ["org.kde.kdeconnect", "org.kde.plasma.blueto
     "TelegramDesktop", "Cachy-Update", "steam", "chrome_status_icon_1", "KDE Connect Indicator"].join(","));
 bandeja.writeConfig("shownItems", "");
 bandeja.writeConfig("showAllItems", false);
+// Copia del dock en el borde superior del segundo monitor (el de arriba), oculta automáticamente
+if (screenCount > 1) {
+    var dock2 = new Panel("org.kde.panel"); dock2.screen = 1;
+    dock2.location = "top"; dock2.height = 62; dock2.lengthMode = "fit"; dock2.alignment = "center";
+    dock2.hiding = "autohide"; dock2.floating = true; dock2.opacity = "translucent";
+    var menu2 = dock2.addWidget("org.kde.plasma.kickoff");
+    menu2.currentConfigGroup = ["General"];
+    menu2.writeConfig("icon", "/home/ryutatoki/.local/share/escritorio-tinta/menu.svg");
+    tareas.currentConfigGroup = ["General"];
+    var tareas2 = dock2.addWidget("org.tinta.dock");
+    tareas2.currentConfigGroup = ["General"];
+    tareas2.writeConfig("launchers", String(tareas.readConfig("launchers")).split(",")); // readConfig da un texto: hay que volver a hacerlo lista
+    dock2.addWidget("org.kde.plasma.marginsseparator");
+    var bandeja2 = dock2.addWidget("org.kde.plasma.systemtray");
+    bandeja2.currentConfigGroup = ["General"];
+    ["hiddenItems", "shownItems", "showAllItems"].forEach(function (k) { bandeja2.writeConfig(k, bandeja.readConfig(k)); });
+}

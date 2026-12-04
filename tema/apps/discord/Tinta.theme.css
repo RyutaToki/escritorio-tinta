@@ -1,0 +1,309 @@
+/**
+ * @name Tinta
+ * @author escritorio-tinta
+ * @description Paleta Tinta del escritorio (acento #e2582c sobre negros cálidos).
+ * @version 1.0.0
+ */
+
+/* Paleta Tinta (igual que Tinta.colors / TintaGlass) */
+:root {
+  --tinta-acento: #e2582c;
+  --tinta-acento-claro: #f08a5d;
+  --tinta-acento-tenue: #9c4426;
+  --tinta-fondo: #141216;      /* ventana */
+  --tinta-cabecera: #110f13;   /* barras */
+  --tinta-oscuro: #0e0d10;     /* lo más oscuro */
+  --tinta-vista: #18161b;      /* contenido */
+  --tinta-boton: #221f25;      /* controles / hover */
+  --tinta-boton-2: #2b272f;    /* seleccionado */
+  --tinta-texto: #f3efe9;
+  --tinta-texto-2: #b9b1a8;
+  --tinta-texto-3: #8a827b;
+}
+
+/* Aplica en tema oscuro de Discord (clase en <html>) y también por defecto */
+:root,
+.theme-dark,
+.theme-darker,
+.theme-midnight,
+.visual-refresh.theme-dark {
+  /* --- Fondos (Visual Refresh) --- */
+  --background-base-lowest: var(--tinta-oscuro);
+  --background-base-lower: var(--tinta-cabecera);
+  --background-base-low: var(--tinta-fondo);
+  --background-surface-high: var(--tinta-vista);
+  --background-surface-higher: var(--tinta-boton);
+  --background-surface-highest: var(--tinta-boton-2);
+  --chat-background-default: var(--tinta-vista);
+  --background-primary: var(--tinta-vista);
+  --background-secondary: var(--tinta-fondo);
+  --background-secondary-alt: var(--tinta-cabecera);
+  --background-tertiary: var(--tinta-oscuro);
+  --background-floating: var(--tinta-cabecera);
+  --background-nested-floating: var(--tinta-fondo);
+  --background-accent: var(--tinta-boton-2);
+  --background-mod-subtle: rgba(243, 239, 233, 0.04);
+  --background-mod-normal: rgba(243, 239, 233, 0.06);
+  --background-mod-strong: rgba(243, 239, 233, 0.10);
+  --background-modifier-hover: rgba(243, 239, 233, 0.05);
+  --background-modifier-active: rgba(243, 239, 233, 0.08);
+  --background-modifier-selected: rgba(226, 88, 44, 0.16);
+  --background-modifier-accent: rgba(243, 239, 233, 0.07);
+  --background-message-hover: rgba(243, 239, 233, 0.03);
+  --background-mentioned: rgba(226, 88, 44, 0.10);
+  --background-mentioned-hover: rgba(226, 88, 44, 0.14);
+  --info-warning-background: rgba(226, 88, 44, 0.10);
+  --modal-background: var(--tinta-fondo);
+  --modal-footer-background: var(--tinta-cabecera);
+  --home-background: var(--tinta-vista);
+  --input-background: var(--tinta-boton);
+  --channeltextarea-background: var(--tinta-boton);
+  --card-primary-bg: var(--tinta-fondo);
+  --card-secondary-bg: var(--tinta-boton);
+  --app-frame-background: var(--tinta-oscuro);
+  --scrollbar-thin-thumb: var(--tinta-boton-2);
+  --scrollbar-auto-thumb: var(--tinta-boton-2);
+  --scrollbar-auto-track: transparent;
+  --scrollbar-auto-scrollbar-color-thumb: var(--tinta-boton-2);
+  --scrollbar-auto-scrollbar-color-track: transparent;
+
+  /* --- Bordes --- */
+  --border-subtle: rgba(243, 239, 233, 0.06);
+  --border-normal: rgba(243, 239, 233, 0.09);
+  --border-strong: rgba(243, 239, 233, 0.14);
+  --border-faint: rgba(243, 239, 233, 0.04);
+
+  /* --- Texto --- */
+  --text-default: var(--tinta-texto);
+  --text-strong: #ffffff;
+  --text-normal: var(--tinta-texto);
+  --text-subtle: var(--tinta-texto-2);
+  --text-muted: var(--tinta-texto-3);
+  --header-primary: var(--tinta-texto);
+  --header-secondary: var(--tinta-texto-2);
+  --channels-default: var(--tinta-texto-3);
+  --channel-icon: var(--tinta-texto-3);
+  --interactive-normal: var(--tinta-texto-2);
+  --interactive-hover: var(--tinta-texto);
+  --interactive-active: #ffffff;
+  --interactive-muted: #4d4750;
+  --interactive-icon-default: var(--tinta-texto-2);
+  --interactive-icon-hover: var(--tinta-texto);
+  --interactive-icon-active: #ffffff;
+  --interactive-text-default: var(--tinta-texto-2);
+  --interactive-text-hover: var(--tinta-texto);
+  --interactive-text-active: #ffffff;
+  --icon-default: var(--tinta-texto-2);
+  --icon-subtle: var(--tinta-texto-3);
+  --icon-strong: var(--tinta-texto);
+  --text-link: var(--tinta-acento-claro);
+  --text-brand: var(--tinta-acento-claro);
+  --mention-foreground: var(--tinta-acento-claro);
+  --mention-background: rgba(226, 88, 44, 0.18);
+
+  /* --- Acento: sustituye el "blurple" --- */
+  --brand-260: #f6b89c;
+  --brand-300: #f4a582;
+  --brand-330: #f2976f;
+  --brand-345: #f08a5d;
+  --brand-360: #ec7a4b;
+  --brand-400: #e8693b;
+  --brand-430: #e55f33;
+  --brand-460: #e2582c;
+  --brand-500: #e2582c;
+  --brand-530: #cf4f27;
+  --brand-560: #bb4823;
+  --brand-600: #9c4426;
+  --brand-experiment: #e2582c;
+  --brand-experiment-560: #bb4823;
+  --brand-experiment-600: #9c4426;
+  --control-brand-foreground: var(--tinta-acento-claro);
+  --control-brand-foreground-new: var(--tinta-acento-claro);
+  --button-filled-brand-background: var(--tinta-acento);
+  --button-filled-brand-background-hover: #cf4f27;
+  --button-filled-brand-background-active: var(--tinta-acento-tenue);
+  --button-filled-brand-text: #ffffff;
+  --button-secondary-background: var(--tinta-boton);
+  --button-secondary-background-hover: var(--tinta-boton-2);
+  --button-secondary-background-active: #342f38;
+  --control-primary-background-default: var(--tinta-acento);
+  --control-primary-background-hover: #cf4f27;
+  --control-primary-background-active: var(--tinta-acento-tenue);
+  --control-secondary-background-default: var(--tinta-boton);
+  --control-secondary-background-hover: var(--tinta-boton-2);
+  --control-secondary-background-active: #342f38;
+  --focus-primary: var(--tinta-acento);
+  --redesign-button-primary-background: var(--tinta-acento);
+  --redesign-button-primary-hover-background: #cf4f27;
+  --redesign-button-primary-pressed-background: var(--tinta-acento-tenue);
+
+  /* Tokens semánticos que Discord trae ya resueltos a blurple */
+  --background-brand: var(--tinta-acento);
+  --icon-brand: var(--tinta-acento-claro);
+  --background-code: rgba(226, 88, 44, 0.07);
+  --text-code-title: var(--tinta-acento-claro);
+  --input-border-active: var(--tinta-acento);
+  --slider-indicator-background: var(--tinta-acento);
+  --progressbar-indicator-background: var(--tinta-acento);
+  --tabs-indicator-default: var(--tinta-acento);
+  --chart-brand: var(--tinta-acento);
+  --chart-categorical-1: var(--tinta-acento);
+  --badge-primary-background: var(--tinta-acento);
+  --badge-primary-border: var(--tinta-acento);
+  --badge-rare-background: rgba(226, 88, 44, 0.24);
+  --badge-rare-border-gradient-start: var(--tinta-acento);
+  --badge-rare-border-gradient-end: var(--tinta-acento-tenue);
+  --badge-rare-text: var(--tinta-acento-claro);
+  --chip-blurple-dark-background: var(--tinta-acento-tenue);
+  --chip-blurple-dark-text: #fde9df;
+  --chip-blurple-light-background: #fbd9c9;
+  --chip-blurple-light-text: #5a2412;
+  --checkbox-background-selected-default: var(--tinta-acento);
+  --checkbox-background-selected-hover: #cf4f27;
+  --checkbox-background-active: var(--tinta-acento-tenue);
+  --radio-background-selected-default: var(--tinta-acento);
+  --radio-background-selected-hover: #cf4f27;
+  --radio-background-active: var(--tinta-acento-tenue);
+  --radio-foreground-active: var(--tinta-acento);
+  --switch-background-selected-default: var(--tinta-acento);
+  --switch-background-selected-hover: #cf4f27;
+  --switch-background-active: var(--tinta-acento-tenue);
+  --switch-thumb-icon-active: var(--tinta-acento);
+  --interactive-accent-background-hover: var(--tinta-acento);
+  --interactive-accent-background-selected: var(--tinta-acento);
+  --interactive-accent-background-active: var(--tinta-acento-tenue);
+  --message-highlight-background-default: rgba(226, 88, 44, 0.14);
+  --message-highlight-background-hover: rgba(226, 88, 44, 0.10);
+  --notice-background-info: var(--tinta-acento-tenue);
+  --polls-voted-fill: rgba(226, 88, 44, 0.20);
+  --reaction-background-reacted-default: rgba(226, 88, 44, 0.20);
+  --reaction-background-reacted-hover: rgba(226, 88, 44, 0.26);
+  --reaction-border-reacted-default: var(--tinta-acento);
+  --reaction-text-reacted-default: var(--tinta-acento-claro);
+  --datepicker-range-background-default: rgba(226, 88, 44, 0.40);
+  --datepicker-range-background-hover: rgba(226, 88, 44, 0.60);
+  --togglebutton-background-selected: rgba(226, 88, 44, 0.16);
+  --togglebutton-background-selected-hover: rgba(226, 88, 44, 0.24);
+  --togglebutton-border-active: rgba(226, 88, 44, 0.84);
+  --togglebutton-border-selected: var(--tinta-acento);
+  --standard-tab-gradient-center: var(--tinta-acento);
+  --standard-tab-gradient-inner-ring: rgba(226, 88, 44, 0.5);
+  --standard-tab-gradient-outer-ring: rgba(226, 88, 44, 0);
+  --ansi-bright-blue: var(--tinta-acento-claro);
+
+  /* Grises fríos de Discord → grises cálidos Tinta */
+  --background-mod-muted: rgba(185, 177, 168, 0.08);
+  --border-muted: rgba(185, 177, 168, 0.16);
+  --card-background-default: var(--tinta-fondo);
+  --card-border-default: rgba(185, 177, 168, 0.16);
+  --chat-border: rgba(185, 177, 168, 0.14);
+  --app-frame-border: rgba(185, 177, 168, 0.12);
+  --embed-background: var(--tinta-fondo);
+  --embed-background-alternate: var(--tinta-fondo);
+  --interactive-background-default: rgba(185, 177, 168, 0.08);
+  --interactive-background-hover: rgba(185, 177, 168, 0.12);
+  --interactive-background-active: rgba(185, 177, 168, 0.20);
+  --interactive-background-selected: rgba(226, 88, 44, 0.18);
+  --message-background-hover: rgba(185, 177, 168, 0.05);
+  --input-border-default: rgba(185, 177, 168, 0.22);
+  --input-border-hover: rgba(185, 177, 168, 0.32);
+  --input-placeholder-text-default: var(--tinta-texto-3);
+  --channel-text-area-placeholder: var(--tinta-texto-3);
+  --chat-text-muted: var(--tinta-texto-3);
+  --icon-muted: var(--tinta-texto-3);
+  --reaction-background-default: rgba(185, 177, 168, 0.10);
+  --reaction-background-hover: rgba(185, 177, 168, 0.16);
+  --reaction-border-default: rgba(185, 177, 168, 0.18);
+  --keyword-highlight-background: rgba(226, 88, 44, 0.25);
+  --progressbar-track-background: rgba(185, 177, 168, 0.20);
+  --slider-track-background: var(--tinta-boton-2);
+  --spine-default: var(--tinta-boton-2);
+  --thread-channel-spine: var(--tinta-boton-2);
+  --switch-border-default: rgba(185, 177, 168, 0.20);
+  --checkbox-border-default: rgba(185, 177, 168, 0.60);
+  --radio-border-default: rgba(185, 177, 168, 0.60);
+  --badge-secondary-background: rgba(185, 177, 168, 0.18);
+  --control-icon-only-background-hover: rgba(185, 177, 168, 0.16);
+  --control-icon-only-icon-default: var(--tinta-texto-2);
+  --control-icon-only-icon-hover: var(--tinta-texto);
+  --control-secondary-border-default: rgba(185, 177, 168, 0.14);
+  --control-secondary-border-hover: rgba(185, 177, 168, 0.18);
+  --control-secondary-text-default: var(--tinta-texto);
+  --control-secondary-icon-default: var(--tinta-texto);
+}
+
+/* ===== Cristal: como las ventanas Kvantum TintaGlass (reduce_window_opacity=34 → 66 % opaco) =====
+   Vesktop abre la ventana transparente (Vencord "transparent": true) y Better Blur DX de KWin
+   desenfoca lo que hay detrás. Solo el marco lleva el tinte; los paneles grandes encima son
+   capas finas para dar profundidad sin volverse opacas. Menús, ventanas emergentes y modales
+   siguen opacos, igual que en el sistema. */
+:root,
+.theme-dark,
+.theme-darker,
+.theme-midnight,
+.visual-refresh.theme-dark {
+  --tinta-cristal: rgba(20, 18, 22, 0.66);
+  --background-base-lowest: transparent;
+  --background-base-lower: rgba(14, 13, 16, 0.22);
+  --background-base-low: rgba(24, 22, 27, 0.30);
+  --background-tertiary: transparent;
+  --background-secondary: rgba(14, 13, 16, 0.22);
+  --background-secondary-alt: rgba(14, 13, 16, 0.30);
+  --background-primary: rgba(24, 22, 27, 0.30);
+  --chat-background-default: rgba(24, 22, 27, 0.30);
+  --home-background: rgba(24, 22, 27, 0.30);
+  --app-frame-background: transparent;
+}
+html, body {
+  background: transparent !important;
+}
+#app-mount {
+  background: var(--tinta-cristal) !important;
+}
+
+/* Pantalla de inicio de sesión: fuera el cielo azul animado, brillo Tinta */
+[class*="notAppAsidePanel_"] > canvas {
+  display: none !important;
+}
+[class*="notAppAsidePanel_"] {
+  background:
+    radial-gradient(ellipse at 80% 110%, rgba(226, 88, 44, 0.22), transparent 55%),
+    radial-gradient(ellipse at 10% -10%, rgba(156, 68, 38, 0.18), transparent 50%),
+    transparent !important;
+}
+
+/* Barra de título / lista de servidores: sobre el cristal del marco */
+[class*="titleBar_"],
+nav[class*="guilds_"] {
+  background-color: transparent !important;
+}
+
+/* Indicador del servidor activo y píldoras */
+[class*="pill_"] [class*="item_"] {
+  background-color: var(--tinta-acento) !important;
+}
+
+/* Interruptores: Discord los colorea con estilo en línea (animado), hay que forzarlos */
+[data-mana-component="switch"] {
+  background-color: var(--tinta-boton-2) !important;
+  border-color: rgba(185, 177, 168, 0.20) !important;
+}
+label:has(input:checked) > [data-mana-component="switch"],
+[class*="switch_"][class*="checked_"] {
+  background-color: var(--tinta-acento) !important;
+}
+
+/* Selección de texto */
+::selection {
+  background: rgba(226, 88, 44, 0.35);
+  color: #ffffff;
+}
+
+/* Barras de desplazamiento */
+::-webkit-scrollbar-thumb {
+  background-color: var(--tinta-boton-2) !important;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--tinta-acento-tenue) !important;
+}
