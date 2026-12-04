@@ -38,6 +38,8 @@ PlasmoidItem {
         if (c <= 82) return "chubascos"; if (c <= 86) return "nieve"; return "tormenta"
     }
     function pedirTiempo() {
+        // Sin coordenadas (las pones en la configuración del widget) no se muestra el tiempo
+        if (!Plasmoid.configuration.latitud && !Plasmoid.configuration.longitud) { root.tiempo = ""; return }
         var x = new XMLHttpRequest()
         x.onreadystatechange = function () {
             if (x.readyState !== XMLHttpRequest.DONE || x.status !== 200) return
