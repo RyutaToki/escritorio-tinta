@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Alterna la salida de sonido entre los altavoces Pebble V3 y los cascos G733.
+PEBBLE="alsa_output.usb-Creative_Technology_Ltd_Pebble_V3_0123456789AB-01.analog-stereo"
+CASCOS="alsa_output.usb-Logitech_G733_Gaming_Headset-00.analog-stereo"
+
+actual=$(pactl get-default-sink)
+disponibles=$(pactl list sinks short | cut -f2)
+
+if [[ "$actual" == "$PEBBLE" ]]; then
+    destino=$CASCOS; nombre="Cascos G733"; icono="audio-headphones"
+else
+    destino=$PEBBLE; nombre="Altavoces Pebble V3"; icono="audio-speakers"
+fi
+
+if ! grep -qx "$destino" <<<"$disponibles"; then
+    notify-send -a "Sonido" -i dialog-warning "Sonido" "$nombre no está conectado"
+    exit 1
+fi
+
+pactl set-default-sink "$destino"
+# Mueve también lo que ya esté sonando
+for s in $(pactl list sink-inputs short | cut -f1); do
+    pactl move-sink-input "$s" "$destino" 2>/dev/null
+done
+notify-send -a "Sonido" -i "$icono" -h string:x-canonical-private-synchronous:cambiar-audio "Sonido" "Salida: $nombre"

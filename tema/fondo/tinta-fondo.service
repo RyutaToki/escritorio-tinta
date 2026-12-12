@@ -1,0 +1,7 @@
+[Unit]
+Description=Rotar fondo (escritorio, bloqueo e inicio de sesión)
+After=plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tinta-fondo-rotar

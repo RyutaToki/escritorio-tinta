@@ -1,6 +1,8 @@
 .pragma library
 // Liquid Glass · Tinta — paleta y medidas compartidas por todos los widgets.
-var fondo   = "file:///home/ryutatoki/Imágenes/Fondos/tinta-fondo.jpg"
+// Fondo actual: tinta-fondo-rotar deja una copia reducida en carpetaFondo (fondo-<época>.jpg) y los widgets la vigilan.
+var carpetaFondo = "file:///home/ryutatoki/.local/state/tinta-fondo"
+var fondo   = "file:///var/lib/tinta-fondo/fondo.jpg"   // reserva si la carpeta está vacía
 var cristal = Qt.rgba(14/255, 13/255, 16/255, 0.42)
 var borde   = Qt.rgba(1, 1, 1, 0.16)
 var brillo  = Qt.rgba(1, 1, 1, 0.18)

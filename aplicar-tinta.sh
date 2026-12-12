@@ -4,6 +4,16 @@ set -u
 cd "$(dirname "$0")"
 P="$HOME/.local/share/escritorios"
 FONDO="$HOME/Imágenes/Fondos/tinta-fondo.jpg"
+# Utilidades de los widgets y el selector de escritorios (en un sistema recién instalado aún no están)
+mkdir -p ~/.local/bin
+for f in tinta-claude tinta-borrar-cache tinta-limpiar tinta-notas; do install -m755 bin/$f ~/.local/bin/$f; done
+install -m755 selector/cambiar-escritorio ~/.local/bin/cambiar-escritorio
+export PATH="$HOME/.local/bin:$PATH"
+# Las que piden permisos (pkexec) van a /usr/local/bin con su política de polkit
+for f in tinta-liberar-memoria tinta-paccache; do
+  cmp -s bin/$f /usr/local/bin/$f || sudo install -m755 bin/$f /usr/local/bin/$f; done
+for f in bin/org.tinta.*.policy; do
+  cmp -s "$f" "/usr/share/polkit-1/actions/$(basename "$f")" || sudo install -m644 "$f" /usr/share/polkit-1/actions/; done
 # Guardar el escritorio que hubiera antes en su perfil
 [ "$(cat "$P/actual" 2>/dev/null)" != tinta ] && cambiar-escritorio --guardar && { [ -x "$P/$(cat "$P/actual")/al-salir.sh" ] && "$P/$(cat "$P/actual")/al-salir.sh"; }
 ./instalar-plasmoides.sh >/dev/null
@@ -59,7 +69,7 @@ for kv in Size=10 InactiveCornerRadius=10 OutlineColor=243,239,233 InactiveOutli
           SecondOutlineThickness=0 InactiveSecondOutlineThickness=0; do
   $W kwinrc --group Round-Corners --key "${kv%%=*}" "${kv#*=}"; done
 # Apps sin decoración de KWin (dibujan su propia barra de título): esquinas también (ver tema/apps/)
-$W kwinrc --group Round-Corners --key Inclusions tatakai,firefox
+$W kwinrc --group Round-Corners --key Inclusions tatakai,firefox,thunderbird
 # Si el paquete de esquinas se compiló para otro KWin no carga: tema/kwin/reconstruir-esquinas.sh
 journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a different version' \
   && echo "AVISO: Rounded Corners no carga con este KWin. Ejecuta tema/kwin/reconstruir-esquinas.sh"
@@ -129,6 +139,8 @@ systemctl --user enable tinta-rgb.service 2>/dev/null
 "$P/tinta/al-entrar.sh"
 # Apagado: cierra los programas que bloquean (Steam) y despide el escritorio en polvo
 tema/apagado/instalar-apagado.sh
+# Fondo rotativo: cada hora el mismo fondo en escritorio, bloqueo, inicio de sesión y cristal de los widgets
+tema/fondo/instalar-fondo.sh
 # Disposición
 qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat tema/disposicion.js)"
 sleep 2

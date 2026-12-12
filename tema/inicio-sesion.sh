@@ -36,7 +36,9 @@ tinta)
   printf '[Mouse]\ncursorSize=24\ncursorTheme=breeze_cursors\n' > "$t"; $S install -m644 -o plasmalogin -g plasmalogin "$t" "$G/.config/kcminputrc"
   rm -f "$t"
   $S chown -R plasmalogin:plasmalogin "$G/.local/share"
-  $S sed -i 's#^Image=.*#Image=file:///usr/share/wallpapers/tinta/fondo.jpg#; s#^PreviewImage=.*#PreviewImage=file:///usr/share/wallpapers/tinta/fondo.jpg#' /etc/plasmalogin.conf
+  # Con el fondo rotativo (tema/fondo/) el inicio de sesión usa la copia que deja tinta-fondo-rotar
+  FL=/usr/share/wallpapers/tinta/fondo.jpg; [ -f /var/lib/tinta-fondo/fondo.jpg ] && FL=/var/lib/tinta-fondo/fondo.jpg
+  $S sed -i "s#^Image=.*#Image=file://$FL#; s#^PreviewImage=.*#PreviewImage=file://$FL#" /etc/plasmalogin.conf
   ;;
 estacion)
   for f in kdeglobals plasmarc kcminputrc; do $S test -e "$R/$f" && $S cp -a "$R/$f" "$G/.config/$f"; done

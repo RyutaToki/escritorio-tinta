@@ -12,5 +12,12 @@ if [ -n "$PF" ]; then
   grep -qs 'escritorio Tinta' "$FF/$PF/user.js" && rm -f "$FF/$PF/user.js"
   [ -f "$T/fuera-firefox-user.js" ] && cp -f "$T/fuera-firefox-user.js" "$FF/$PF/user.js"
 fi
+# Thunderbird: fuera la hoja de Tinta (sigue en oscuro)
+TB="$HOME/.config/thunderbird"; PT=$(awk -F= '/^Default=/{print $2; exit}' "$TB/installs.ini" 2>/dev/null)
+if [ -n "$PT" ]; then
+  grep -qs 'Tinta' "$TB/$PT/chrome/userChrome.css" && rm -f "$TB/$PT/chrome/userChrome.css"
+  grep -qs 'escritorio Tinta' "$TB/$PT/user.js" && rm -f "$TB/$PT/user.js"
+  [ -f "$T/fuera-thunderbird-user.js" ] && cp -f "$T/fuera-thunderbird-user.js" "$TB/$PT/user.js"
+fi
 "$HOME/proyectos/escritorio-tinta/tema/inicio-sesion.sh" estacion >/dev/null 2>&1
 true

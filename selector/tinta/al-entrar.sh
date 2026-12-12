@@ -40,6 +40,14 @@ if [ -n "$PF" ] && [ -d "$FF/$PF" ]; then
   cp -f "$F/user.js" "$FF/$PF/user.js"
   mkdir -p "$FF/$PF/chrome" && cp -f "$F/userChrome.css" "$F/userContent.css" "$FF/$PF/chrome/"
 fi
+# Thunderbird igual: oscuro y con los colores de Tinta (se aplica al reabrirlo)
+TB="$HOME/.config/thunderbird"; PT=$(awk -F= '/^Default=/{print $2; exit}' "$TB/installs.ini" 2>/dev/null)
+if [ -n "$PT" ] && [ -d "$TB/$PT" ]; then
+  F="$HOME/proyectos/escritorio-tinta/tema/apps/thunderbird"
+  [ -f "$TB/$PT/user.js" ] && ! grep -q 'escritorio Tinta' "$TB/$PT/user.js" && cp -f "$TB/$PT/user.js" "$T/fuera-thunderbird-user.js"
+  cp -f "$F/user.js" "$TB/$PT/user.js"
+  mkdir -p "$TB/$PT/chrome" && cp -f "$F/userChrome.css" "$TB/$PT/chrome/"
+fi
 # Pantalla de inicio de sesión del arranque con el aspecto de Tinta
 "$HOME/proyectos/escritorio-tinta/tema/inicio-sesion.sh" tinta >/dev/null 2>&1
 true

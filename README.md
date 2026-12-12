@@ -4,7 +4,7 @@
 
 Tinta convierte Plasma en un escritorio coherente de arriba abajo: paneles y ventanas de cristal
 esmerilado, widgets propios hechos en QML, un dock con indicadores animados, iconos y cursor a juego,
-aplicaciones (Firefox, Steam, Discord, Tatakai) retocadas con la misma paleta, RGB de los periféricos
+aplicaciones (Firefox, Thunderbird, Steam, Discord, Tatakai) retocadas con la misma paleta, RGB de los periféricos
 sincronizado y hasta una despedida al apagar en la que el escritorio se deshace en polvo.
 Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre los dos.
 
@@ -39,6 +39,10 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 - **Esquema de color** `tema/Tinta.colors`, **Konsole** (perfil, colores y pestañas de cristal) e
   **inicio de sesión** (`tema/inicio-sesion.sh`).
 - **Iconos `Tinta`** (`tema/construir-iconos.py`): baldosas redondeadas en tinta con glifo crema.
+- **Fondo rotativo** (`tema/fondo/`): cada hora un fondo al azar de `~/Imágenes/Fondos de pantalla`, el mismo a la vez
+  en escritorio, pantalla de bloqueo e inicio de sesión (`tinta-fondo-rotar` + `tinta-fondo.timer`). Deja además una copia
+  reducida en `~/.local/state/tinta-fondo/` que el cristal de los widgets vigila, así que se actualizan sin reiniciar
+  Plasma. `tinta-fondo-rotar <archivo>` pone uno concreto.
 - **Disposición** (`tema/disposicion.js`): isla arriba, dock abajo y copia del dock oculta en el monitor de arriba.
 
 ### Widgets propios (`plasmoides/`)
@@ -76,9 +80,17 @@ después el dock, el fondo y el cursor, y la pantalla queda en negro.
 
 ### Aplicaciones a juego (`tema/apps/`)
 - **Firefox**: ventana de cristal, páginas internas y YouTube en Tinta.
+- **Thunderbird**: ventana de cristal, carpetas con píldora naranja y lista de mensajes en tarjetas.
 - **Steam**: tema para Millennium (cliente, biblioteca y tienda).
 - **Discord**: tema para Vesktop/Vencord con ventana translúcida (`aplicar-discord.sh`).
 - **Tatakai**: ventana transparente, barra de desplazamiento y paleta.
+
+### Programas propios (`programas/`)
+- **Crono Elden**: cronómetro de speedrun estilo LiveSplit en cristal de Tinta, con IGT leído del juego y atajos F5–F10.
+- **arreglar-pixel**: parpadeo rápido sobre un píxel atascado.
+- **cambiar-audio**: F8 alterna altavoces ⇄ cascos.
+
+Detalles en `programas/README.md`; se instalan con `programas/instalar-programas.sh`.
 
 ### Más
 - `tema/rgb/`: ratón y teclado en `#e2582c` con OpenRGB al iniciar sesión; placa y gráfica apagadas.
@@ -99,6 +111,10 @@ cd escritorio-tinta
 RGB y el apagado, y aplica la disposición. Las rutas al fondo de pantalla (`~/Imágenes/Fondos/tinta-fondo.jpg`)
 están en `aplicar-tinta.sh`, `tema/disposicion.js` y `plasmoides/_comun/Tema.js`.
 
+`aplicar-tinta.sh` también instala el fondo rotativo. Los programas propios van aparte:
+`programas/instalar-programas.sh`. Para montar todo en un sistema recién instalado, ver
+[`REINSTALAR.md`](REINSTALAR.md).
+
 **Requisitos:** Plasma 6, Kvantum, `kwin-effects-better-blur-dx`, `kwin-effect-rounded-corners` (o `-git`),
-`rsvg-convert`, `xcursorgen`, PySide6 (cursor de la despedida); opcionales: `openrgb` (RGB), Millennium (Steam,
+`rsvg-convert`, `xcursorgen`, `imagemagick` (fondo rotativo), PySide6 (cursor de la despedida y programas); opcionales: `openrgb` (RGB), Millennium (Steam,
 `tema/apps/steam/instalar-millennium.sh`), Vesktop (Discord) y `squashfs-tools` (Tatakai).

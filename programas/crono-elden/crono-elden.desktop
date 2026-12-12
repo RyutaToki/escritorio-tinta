@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Crono Elden
+Comment=Cronómetro de speedrun con IGT
+Exec=crono-elden
+Icon=chronometer
+Categories=Game;Utility;

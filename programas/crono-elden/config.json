@@ -1,0 +1,17 @@
+{
+  "escala": 1.5,
+  "filas_visibles": 6,
+  "siempre_encima": true,
+  "teclas": {
+    "split": "F5",
+    "deshacer": "F6",
+    "saltar": "F7",
+    "pausa": "F9",
+    "reiniciar": "F10"
+  },
+  "tiempo": "igt",
+  "inicio_automatico": true,
+  "pantalla": "DP-2",
+  "esquina": "abajo-derecha",
+  "margen": 12
+}

@@ -3,6 +3,7 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Window
+import Qt.labs.folderlistmodel
 import "Tema.js" as T
 
 Item {
@@ -16,6 +17,13 @@ Item {
     onWidthChanged: actualizar(); onHeightChanged: actualizar()
     Timer { interval: c.moviendo ? 16 : 1500; running: c.visible; repeat: true; onTriggered: c.actualizar() }
 
+    // El fondo rota: se vigila la carpeta y se usa el archivo más nuevo (los nombres llevan la época)
+    FolderListModel {
+        id: carpeta; folder: T.carpetaFondo; nameFilters: ["fondo-*.jpg"]; showDirs: false
+        sortField: FolderListModel.Name; sortReversed: true
+    }
+    readonly property url fondoActual: carpeta.status === FolderListModel.Ready && carpeta.count > 0 ? carpeta.get(0, "fileUrl") : T.fondo
+
     RectangularShadow { anchors.fill: parent; radius: c.radio; blur: 34; spread: -4; offset.y: 10; color: Qt.rgba(0, 0, 0, 0.38) }
 
     Item {
@@ -23,7 +31,7 @@ Item {
         Image {
             x: -c.pos.x; y: -c.pos.y
             width: c.Window.window ? c.Window.window.width : 1920; height: c.Window.window ? c.Window.window.height : 1080
-            source: T.fondo; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(960, 540); asynchronous: true; cache: true
+            source: c.fondoActual; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(960, 540); asynchronous: true; cache: true
         }
     }
     Rectangle { id: mascara; anchors.fill: parent; radius: c.radio; visible: false; layer.enabled: true }

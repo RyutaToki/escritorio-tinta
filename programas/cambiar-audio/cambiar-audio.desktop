@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Cambiar salida de sonido
+Comment=Alterna entre altavoces Pebble V3 y cascos G733
+Exec=cambiar-audio
+Icon=audio-speakers
+NoDisplay=true
+X-KDE-Shortcuts=F8

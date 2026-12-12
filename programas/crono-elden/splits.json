@@ -1,0 +1,169 @@
+{
+  "juego": "ELDEN RING",
+  "categoria": "Any%",
+  "intentos": 8,
+  "segmentos": [
+    {
+      "nombre": "Has Muerto",
+      "pb": null,
+      "oro": 32156,
+      "ultima": 32156
+    },
+    {
+      "nombre": "Gracia",
+      "pb": null,
+      "oro": 19217,
+      "ultima": 51373
+    },
+    {
+      "nombre": "Kale",
+      "pb": null,
+      "oro": 31728,
+      "ultima": 114044
+    },
+    {
+      "nombre": "Melina",
+      "pb": null,
+      "oro": 60320,
+      "ultima": 188813
+    },
+    {
+      "nombre": "Milicent",
+      "pb": null,
+      "oro": 148669,
+      "ultima": 401548
+    },
+    {
+      "nombre": "Dectus R",
+      "pb": null,
+      "oro": 89024,
+      "ultima": 490572
+    },
+    {
+      "nombre": "Dectus L",
+      "pb": null,
+      "oro": 169232,
+      "ultima": 659804
+    },
+    {
+      "nombre": "Roderika",
+      "pb": null,
+      "oro": 3040,
+      "ultima": 899900
+    },
+    {
+      "nombre": "Academia",
+      "pb": null,
+      "oro": 151841,
+      "ultima": 1051741
+    },
+    {
+      "nombre": "Key",
+      "pb": null,
+      "oro": 96832,
+      "ultima": 1164317
+    },
+    {
+      "nombre": "Altus",
+      "pb": null,
+      "oro": 155524,
+      "ultima": 1319841
+    },
+    {
+      "nombre": "Setup+Margit",
+      "pb": null,
+      "oro": 714051,
+      "ultima": 2255682
+    },
+    {
+      "nombre": "Godrick",
+      "pb": null,
+      "oro": 349522,
+      "ultima": 2605204
+    },
+    {
+      "nombre": "Radan",
+      "pb": null,
+      "oro": 381049,
+      "ultima": 2986253
+    },
+    {
+      "nombre": "Centinela",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Gracia Capital",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Godfrey Shini",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Morgot",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Pre Gigant",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Shingeki No Kyojin",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Fuego!",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Duo Sacro",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Maliketh",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Gideon",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "Houra Loux",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "RaganBeast",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    },
+    {
+      "nombre": "END",
+      "pb": null,
+      "oro": null,
+      "ultima": null
+    }
+  ]
+}

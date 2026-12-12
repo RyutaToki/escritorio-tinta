@@ -1,0 +1,42 @@
+#!/bin/bash
+# Elige un fondo al azar de la carpeta y lo pone a la vez en escritorio, bloqueo e inicio de sesión.
+# Uso: tinta-fondo-rotar            → uno al azar distinto del actual
+#      tinta-fondo-rotar <archivo>  → ese en concreto
+set -euo pipefail
+CARPETA="$HOME/Imágenes/Fondos de pantalla"
+ESTADO="$HOME/.local/state/tinta-fondo-actual"
+LOGIN=/var/lib/tinta-fondo/fondo.jpg
+
+if [ $# -ge 1 ]; then
+  NUEVO=$(realpath "$1")
+else
+  ACTUAL=$(cat "$ESTADO" 2>/dev/null || true)
+  mapfile -t TODOS < <(find "$CARPETA" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort)
+  [ ${#TODOS[@]} -eq 0 ] && { echo "No hay fondos en $CARPETA" >&2; exit 1; }
+  CANDIDATOS=()
+  for f in "${TODOS[@]}"; do [ "$f" != "$ACTUAL" ] && CANDIDATOS+=("$f"); done
+  [ ${#CANDIDATOS[@]} -eq 0 ] && CANDIDATOS=("${TODOS[@]}")
+  NUEVO=${CANDIDATOS[RANDOM % ${#CANDIDATOS[@]}]}
+fi
+
+# Inicio de sesión: el gestor no puede leer ~/, así que se copia (siempre como JPG) a /var/lib/tinta-fondo
+TMP=$(mktemp /var/lib/tinta-fondo/.fondo-XXXXXX.jpg)
+magick "$NUEVO" -quality 92 "$TMP"
+chmod 644 "$TMP"; mv -f "$TMP" "$LOGIN"
+
+# Widgets (cristal): copia reducida con nombre nuevo para que la detecten y recarguen; se borran las viejas
+WIDGETS="$HOME/.local/state/tinta-fondo"; mkdir -p "$WIDGETS"
+NOMBRE="fondo-$(date +%s%N).jpg"
+magick "$NUEVO" -resize 1920x1080^ -quality 90 "$WIDGETS/.tmp-$NOMBRE" && mv -f "$WIDGETS/.tmp-$NOMBRE" "$WIDGETS/$NOMBRE"
+find "$WIDGETS" -maxdepth 1 -name 'fondo-*.jpg' ! -name "$NOMBRE" -delete
+
+# Pantalla de bloqueo
+URL="file://$NUEVO"
+for k in Image PreviewImage; do
+  kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key $k "$URL"
+done
+
+# Escritorio (todas las pantallas, con fundido)
+plasma-apply-wallpaperimage "$NUEVO" >/dev/null 2>&1 || true
+
+mkdir -p "$(dirname "$ESTADO")"; printf '%s' "$NUEVO" > "$ESTADO"

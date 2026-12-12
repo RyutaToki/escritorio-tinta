@@ -1,0 +1,118 @@
+/* Liquid Glass · Tinta — Thunderbird con la tinta del escritorio (lo instala al-entrar.sh, lo quita al-salir.sh).
+   Se aplica a la ventana principal y a about:3pane / about:message (paneles de carpetas, lista y mensaje). */
+:root {
+  --tinta-fondo: rgba(14,13,16,.68); --tinta-barra: #141216; --tinta-vista: #18161b; --tinta-boton: #221f25;
+  --tinta-cristal: rgba(20,18,22,.68); /* misma opacidad que Tatakai y Firefox */
+  --tinta-texto: #f3efe9; --tinta-suave: #b9b1a8; --tinta-acento: #e2582c; --tinta-acento-claro: #f08a5d; --tinta-acento-oscuro: #9c4426;
+  --tinta-filo: rgba(255,255,255,.10);
+  /* variables propias de Thunderbird */
+  --color-accent-primary: var(--tinta-acento) !important;
+  --color-accent-primary-hover: var(--tinta-acento-claro) !important;
+  --color-accent-primary-active: var(--tinta-acento-oscuro) !important;
+  --button-primary-background-color: var(--tinta-acento) !important;
+  --button-primary-hover-background-color: var(--tinta-acento-claro) !important;
+  --button-primary-active-background-color: var(--tinta-acento-oscuro) !important;
+  --button-primary-text-color: #fff !important;
+  --focus-outline-color: var(--tinta-acento) !important;
+  --selected-item-color: rgba(226,88,44,.88) !important;
+  --selected-item-text-color: #fff !important;
+  --listbox-selected-bg: rgba(226,88,44,.88) !important;
+  --listbox-focused-selected-bg: rgba(226,88,44,.88) !important;
+  --tree-view-bg: transparent !important;
+  --tree-card-background: rgba(255,255,255,.035) !important;
+  --tree-card-border: var(--tinta-filo) !important;
+  --sidebar-background: transparent !important;
+  --sidebar-background-color: transparent !important;
+  --foldertree-background: transparent !important;
+  --layout-background-0: transparent !important;
+  --layout-background-1: transparent !important;
+  --layout-background-2: rgba(255,255,255,.05) !important;
+  --layout-background-3: rgba(255,255,255,.08) !important;
+  --layout-color-0: #fff !important; --layout-color-1: var(--tinta-texto) !important; --layout-color-2: var(--tinta-suave) !important;
+  --layout-border-0: var(--tinta-filo) !important; --layout-border-1: var(--tinta-filo) !important; --layout-border-2: var(--tinta-filo) !important;
+  --toolbar-bgcolor: transparent !important;
+  --toolbar-color: var(--tinta-texto) !important;
+  --toolbar-field-background-color: rgba(255,255,255,.06) !important;
+  --toolbar-field-focus-background-color: rgba(255,255,255,.08) !important;
+  --toolbar-field-color: var(--tinta-texto) !important;
+  --toolbar-field-border-color: var(--tinta-filo) !important;
+  --toolbar-field-focus-border-color: var(--tinta-acento) !important;
+  --toolbarbutton-hover-background: rgba(255,255,255,.08) !important;
+  --toolbarbutton-active-background: rgba(255,255,255,.14) !important;
+  --toolbarbutton-border-radius: 9px !important;
+  --tabs-toolbar-background-color: transparent !important;
+  --tab-selected-bgcolor: rgba(255,255,255,.09) !important;
+  --spaces-bg-color: transparent !important;
+  --spaces-button-active-bg-color: rgba(226,88,44,.22) !important;
+  --spaces-button-active-text-color: var(--tinta-acento-claro) !important;
+  --unified-toolbar-background: transparent !important;
+  --unified-toolbar-color: var(--tinta-texto) !important;
+  --arrowpanel-background: var(--tinta-barra) !important;
+  --arrowpanel-color: var(--tinta-texto) !important;
+  --arrowpanel-border-color: var(--tinta-filo) !important;
+  --arrowpanel-border-radius: 14px !important;
+  --panel-separator-color: var(--tinta-filo) !important;
+  --new-mail-color: var(--tinta-acento-claro) !important;
+  --unread-color: #fff !important;
+  accent-color: var(--tinta-acento) !important;
+  scrollbar-color: rgba(243,239,233,.28) transparent;
+}
+/* Cristal: la ventana es translúcida (widget.transparent-windows en user.js) y KWin la desenfoca.
+   Una sola capa de cristal por zona (barra de arriba, barra lateral, estado y paneles); lo demás transparente
+   para no sumar opacidad. Ojo: las capturas de una sola ventana pintan de blanco lo transparente. */
+html:root, body, #messengerWindow, #messengerBody, #messengerBox, #tabmail, #tabmail-container, #tabpanelcontainer,
+#titlebar, #toolbar-menubar, #tabs-toolbar, #unifiedToolbar, #unifiedToolbarContainer, #unifiedToolbarContent,
+#statusTextBox, browser, #paneLayout, #folderPane, #folderTree, #threadTree, #messagePane, #messageBrowser,
+#multiMessageBrowser, #accountCentralBrowser, #webBrowser, .tree-table, tree-view, #threadPaneHeader,
+#folderPaneHeaderBar, #messageHeader, .message-header-container { background: transparent !important; }
+#navigation-toolbox, unified-toolbar { background: var(--tinta-cristal) !important; color: var(--tinta-texto) !important;
+  border-bottom: 1px solid var(--tinta-filo) !important; }
+unified-toolbar { background: transparent !important; border: 0 !important; }
+#spacesToolbar { background: var(--tinta-cristal) !important; border-inline-end: 1px solid var(--tinta-filo) !important; }
+#status-bar, .statusbar { background: var(--tinta-cristal) !important; border-top: 1px solid var(--tinta-filo) !important; color: var(--tinta-suave) !important; }
+#folderPane { border-inline-end: 1px solid var(--tinta-filo) !important; }
+#folderPaneHeaderBar, #threadPaneHeader, #messageHeader { border-bottom: 1px solid var(--tinta-filo) !important; }
+splitter { background: transparent !important; border-color: var(--tinta-filo) !important; }
+
+/* Carpetas: píldora con hilo naranja (como la pestaña activa de Firefox) */
+#folderTree li > .container { border-radius: 9px !important; margin-inline: 4px !important; }
+#folderTree li > .container:hover { background: rgba(255,255,255,.06) !important; }
+#folderTree li.selected > .container { background: rgba(255,255,255,.09) !important; color: #fff !important;
+  box-shadow: inset 3px 0 0 var(--tinta-acento) !important; }
+#folderTree li.selected > .container .unread-count, #folderTree .unread-count {
+  background: var(--tinta-acento) !important; color: #fff !important; border-radius: 9px !important; }
+#folderTree li.drop-target > .container { background: rgba(226,88,44,.35) !important; }
+
+/* Lista de mensajes (filas y tarjetas) */
+#threadTree tbody tr.selected, #threadTree tr.selected .card-container,
+#threadTree tbody tr:is(.selected,[aria-selected="true"]) { background: rgba(226,88,44,.88) !important; color: #fff !important; }
+#threadTree tbody tr:not(.selected):hover, #threadTree tr:not(.selected):hover .card-container { background: rgba(255,255,255,.06) !important; }
+#threadTree .card-container { background: rgba(255,255,255,.035) !important; border: 1px solid var(--tinta-filo) !important;
+  border-radius: 10px !important; }
+#threadTree tr.unread .subject, #threadTree tr.unread .sender { color: #fff !important; }
+#threadTree tr.new .subject { color: var(--tinta-acento-claro) !important; }
+#threadTree tr.selected .subject, #threadTree tr.selected .sender { color: #fff !important; }
+#threadTree thead th { background: transparent !important; color: var(--tinta-suave) !important; border-color: var(--tinta-filo) !important; }
+
+/* Cabecera del mensaje (about:message) */
+.recipient-avatar, #headerSenderToolbarContainer .recipient-avatar { border-radius: 50% !important; }
+
+/* Botones, buscador, pestañas */
+.button.button-primary, button.primary, #folderPaneWriteMessage, .write-message-button {
+  background: var(--tinta-acento) !important; color: #fff !important; border-radius: 9px !important; border: 0 !important; }
+.button.button-primary:hover, #folderPaneWriteMessage:hover { background: var(--tinta-acento-claro) !important; }
+global-search-bar, .search-bar, search-bar { --search-bar-background: rgba(255,255,255,.06) !important;
+  --search-bar-border-color: var(--tinta-filo) !important; --search-bar-focus-border-color: var(--tinta-acento) !important; }
+.tab-background { border-radius: 10px !important; }
+.tabmail-tab[selected] .tab-background { background: rgba(255,255,255,.09) !important; box-shadow: inset 0 -2px 0 var(--tinta-acento) !important; }
+
+/* Menús */
+menupopup, panel { --panel-background: var(--tinta-barra) !important; --panel-color: var(--tinta-texto) !important;
+  --panel-border-color: var(--tinta-filo) !important; --panel-border-radius: 12px !important; }
+menupopup menuitem[_moz-menuactive], menupopup menu[_moz-menuactive] { background: rgba(226,88,44,.9) !important; color: #fff !important; border-radius: 7px !important; }
+
+/* about:3pane (carpetas, lista y vista previa) es un documento aparte: su raíz lleva la capa de cristal.
+   Los documentos de dentro (about:message, centro de cuenta) van transparentes para no sumar opacidad. */
+@-moz-document url-prefix("about:3pane") {
+  html:root { background: var(--tinta-cristal) !important; }
+}
