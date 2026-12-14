@@ -13,7 +13,18 @@ Item {
     id: raiz
 
     // ── Medidas y paleta (las de Tinta: tema/../plasmoides/_comun/Tema.js) ──
-    readonly property int anchoTarjeta: 240   // medidas copiadas en tinta-minimizar (el efecto de minimizar)
+    // Todas las tarjetas ocupan más o menos la misma superficie, con la forma de su ventana
+    // (las apaisadas, más anchas y bajas; las altas, más estrechas). Copiado en tinta-minimizar.
+    readonly property int superficie: 36000          // px² (≈ 240×150)
+    readonly property int anchoMin: 150
+    readonly property int anchoMax: 270
+    readonly property int altoMin: 100
+    readonly property int altoMax: 180
+    function medidas(p) {   // p = alto / ancho de la ventana
+        var w = Math.sqrt(superficie / p), h = Math.sqrt(superficie * p)
+        w = Math.max(anchoMin, Math.min(anchoMax, w)); h = Math.max(altoMin, Math.min(altoMax, h))
+        return { w: Math.round(w), h: Math.round(h) }
+    }
     readonly property int separacion: 24
     readonly property int margen: 14          // distancia al borde de la pantalla
     readonly property int maxTarjetas: 5
@@ -132,7 +143,7 @@ Item {
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
         color: "transparent"
         transientParent: null    // sin esto Qt espera a que «se muestre» el Item raíz, que nunca es visible
-        width: raiz.anchoTarjeta + raiz.margen + 40
+        width: raiz.anchoMax + raiz.margen + 40
         height: Math.max(1, Math.min(columna.implicitHeight + 40, raiz.area.height))
         x: raiz.area.x
         y: raiz.area.y + Math.round((raiz.area.height - height) / 2)
@@ -171,8 +182,9 @@ Item {
             ? ventana.frameGeometry.height / ventana.frameGeometry.width : 0.62
         readonly property bool encima: zona.containsMouse
 
-        width: raiz.anchoTarjeta
-        height: Math.round(Math.max(100, Math.min(170, raiz.anchoTarjeta * proporcion)))
+        readonly property var medida: raiz.medidas(proporcion)
+        width: medida.w
+        height: medida.h
 
         // Entrada: el efecto tinta-minimizar trae la ventana hasta este hueco (≈480 ms); la tarjeta aparece
         // plana justo cuando llega, y luego se inclina.
@@ -198,7 +210,7 @@ Item {
                                      k, 0, 0, 1)
             }
         ]
-        property real inclina: encima || !asentada ? 0 : 0.0018
+        property real inclina: encima || !asentada ? 0 : 0.43 / width   // misma inclinación sea cual sea el ancho
         Behavior on inclina { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
         scale: zona.pressed ? 0.96 : tarjeta.encima ? 1.07 : 1
         transformOrigin: Item.Left

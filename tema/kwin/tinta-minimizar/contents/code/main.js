@@ -3,7 +3,9 @@
 // La colocación de las tarjetas copia la de tinta-minimizadas/contents/ui/main.qml: si cambias una, cambia la otra.
 "use strict";
 
-const TARJETA = { ancho: 240, min: 100, max: 170, separacion: 24, margen: 14, maximo: 5 };
+// Misma superficie para todas, con la forma de su ventana (ver medidas() en tinta-minimizadas).
+const TARJETA = { superficie: 36000, anchoMin: 150, anchoMax: 270, altoMin: 100, altoMax: 180,
+                  separacion: 24, margen: 14, maximo: 5 };
 
 class Minimizar {
     constructor() {
@@ -31,9 +33,11 @@ class Minimizar {
     static cuenta(w) {   // las mismas ventanas que enseña la franja
         return w.normalWindow && !(w.skipTaskbar || w.skipsTaskbar) && w.onCurrentDesktop && w.onCurrentActivity;
     }
-    altoDe(w) {
+    medidas(w) {
         const g = w.geometry, p = g.width > 0 ? g.height / g.width : 0.62;
-        return Math.round(Math.max(TARJETA.min, Math.min(TARJETA.max, TARJETA.ancho * p)));
+        const a = Math.max(TARJETA.anchoMin, Math.min(TARJETA.anchoMax, Math.sqrt(TARJETA.superficie / p)));
+        const h = Math.max(TARJETA.altoMin, Math.min(TARJETA.altoMax, Math.sqrt(TARJETA.superficie * p)));
+        return { w: Math.round(a), h: Math.round(h) };
     }
 
     // Rectángulo (global) de la tarjeta de «w» en la franja, contando con que «w» está minimizada.
@@ -45,12 +49,12 @@ class Minimizar {
         const vistas = lista.slice(0, TARJETA.maximo);
         let i = vistas.indexOf(w);
         if (i < 0) { vistas[vistas.length - 1] = w; i = vistas.length - 1; }
-        const altos = vistas.map((v) => this.altoDe(v));
+        const medidas = vistas.map((v) => this.medidas(v)), altos = medidas.map((m) => m.h);
         const total = altos.reduce((s, h) => s + h, 0) + TARJETA.separacion * (altos.length - 1);
         const area = effects.activeScreen.geometry;
         let y = area.y + Math.round((area.height - total) / 2);
         for (let k = 0; k < i; k++) y += altos[k] + TARJETA.separacion;
-        return { x: area.x + TARJETA.margen, y: y, width: TARJETA.ancho, height: altos[i] };
+        return { x: area.x + TARJETA.margen, y: y, width: medidas[i].w, height: altos[i] };
     }
 
     animar(w, minimizando) {
