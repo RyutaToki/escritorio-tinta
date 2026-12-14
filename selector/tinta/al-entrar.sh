@@ -3,7 +3,7 @@
 P="$HOME/.local/share/escritorios"; T="$P/tinta"; R="$HOME/proyectos/escritorio-tinta/tema/konsole"
 systemctl --user stop neongrid-rgb.service 2>/dev/null
 # RGB de Tinta (perfil OpenRGB «Tinta»: ratón y teclado en naranja)
-systemctl --user start --no-block tinta-rgb.service 2>/dev/null
+command -v openrgb >/dev/null && systemctl --user start --no-block tinta-rgb.service 2>/dev/null
 K="$HOME/.local/share/konsole"; mkdir -p "$K"
 cp -f "$R/Tinta.profile" "$R/Claude.profile" "$R/Tinta.colorscheme" "$K/"
 # Las barras de Konsole viven en ~/.local/state (fuera de los perfiles): se guarda la de fuera y se pone la de Tinta

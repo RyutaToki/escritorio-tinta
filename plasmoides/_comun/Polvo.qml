@@ -2,6 +2,7 @@
 // (efecto de KWin «tinta-desintegrar»). Solo se dispara al apagar: `tinta-despedida` escribe "2" en la marca
 // cuando las ventanas ya se han cerrado; con cualquier otro valor el widget se ve con normalidad.
 import QtQuick
+import "Tema.js" as T
 
 Item {
     id: polvo
@@ -27,7 +28,7 @@ Item {
         }
         try { x.open("GET", "file://" + polvo.marca); x.send() } catch (e) {}
     }
-    Timer { interval: 250; running: true; repeat: true; onTriggered: polvo.leer() }
+    Timer { interval: T.portatil ? 600 : 250; running: true; repeat: true; onTriggered: polvo.leer() }
 
     onActivoChanged: {
         if (activo) deshacer.restart()

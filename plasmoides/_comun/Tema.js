@@ -1,6 +1,9 @@
 .pragma library
 // Liquid Glass · Tinta — paleta y medidas compartidas por todos los widgets.
 // Fondo actual: tinta-fondo-rotar deja una copia reducida en carpetaFondo (fondo-<época>.jpg) y los widgets la vigilan.
+// Modo portátil (lo activa instalar-plasmoides.sh si el chasis es un portátil): menos animaciones continuas
+// y sondeos más espaciados, para que la gráfica integrada y la batería descansen.
+var portatil = false
 var carpetaFondo = "file:///home/ryutatoki/.local/state/tinta-fondo"
 var fondo   = "file:///var/lib/tinta-fondo/fondo.jpg"   // reserva si la carpeta está vacía
 var cristal = Qt.rgba(14/255, 13/255, 16/255, 0.42)

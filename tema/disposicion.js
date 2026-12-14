@@ -12,7 +12,7 @@ for (var i = 0; i < ds.length; i++) {
     d.currentConfigGroup = ["General"];
     d.writeConfig("showToolbox", false);
     var g = screenGeometry(d.screen);
-    d.addWidget("org.tinta.rendimiento", 28, 28, 300, 340);
+    d.addWidget("org.tinta.rendimiento", 8, 8, 300, 340);
     var col = d.addWidget("org.tinta.columna", g.width - 360 - 40, 34, 360, 920);
     col.globalShortcut = "Meta+Space";
 }

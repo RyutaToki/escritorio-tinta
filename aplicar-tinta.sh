@@ -18,6 +18,10 @@ for f in bin/org.tinta.*.policy; do
 [ "$(cat "$P/actual" 2>/dev/null)" != tinta ] && cambiar-escritorio --guardar && { [ -x "$P/$(cat "$P/actual")/al-salir.sh" ] && "$P/$(cat "$P/actual")/al-salir.sh"; }
 ./instalar-plasmoides.sh >/dev/null
 W="kwriteconfig6 --file"
+# Portátil (gráfica integrada, batería): desenfoque más ligero, bandeja con batería y red a la vista y sin RGB.
+# TINTA_PORTATIL=0/1 lo fuerza; por defecto se detecta por el chasis.
+PORTATIL=${TINTA_PORTATIL:-$( [ "$(hostnamectl chassis 2>/dev/null)" = laptop ] && echo 1 || echo 0)}
+[ "$PORTATIL" = 1 ] && echo "Modo portátil: desenfoque ligero, batería y red en el dock, sin RGB."
 # Aspecto general
 $W kdeglobals --group General --key ColorScheme Tinta
 # Sin AccentColor forzado: el naranja ya viene del esquema (selección) y el acento forzado pisaba ForegroundActive,
@@ -52,7 +56,8 @@ $W kcminputrc --group Mouse --key cursorTheme Bibata-Tinta
 if [ -e /usr/lib/qt6/plugins/kwin/effects/plugins/better_blur_dx.so ]; then
   $W kwinrc --group Plugins --key blurEnabled false
   $W kwinrc --group Plugins --key better_blur_dxEnabled true
-  for kv in BlurStrength=13 NoiseStrength=2 CornerRadius=10 BlurMatching=false BlurNonMatching=true BlurMenus=true BlurDocks=false; do
+  if [ "$PORTATIL" = 1 ]; then FUERZA=9 RUIDO=0; else FUERZA=13 RUIDO=2; fi
+  for kv in BlurStrength=$FUERZA NoiseStrength=$RUIDO CornerRadius=10 BlurMatching=false BlurNonMatching=true BlurMenus=true BlurDocks=false; do
     $W kwinrc --group Effect-better-blur-dx --key "${kv%%=*}" "${kv#*=}"; done
   # Clases que se tratan al revés (sin desenfoque): Steam y la capa del cursor de la despedida al apagar
   $W kwinrc --group Effect-better-blur-dx --key WindowClasses "$(printf 'steam\ntinta-cursor')"
@@ -83,8 +88,8 @@ $W kwinrc --group Plugins --key scaleEnabled false
 $W kwinrc --group Plugins --key tinta-desintegrarEnabled true
 # Sin las reglas de transparencia de ESTACIÓN (sin desenfoque, Dolphin se veía lechoso)
 cp -f tema/kwinrulesrc ~/.config/kwinrulesrc
-$W kwinrc --group Effect-blur --key BlurStrength 13
-$W kwinrc --group Effect-blur --key NoiseStrength 2
+$W kwinrc --group Effect-blur --key BlurStrength $([ "$PORTATIL" = 1 ] && echo 9 || echo 13)
+$W kwinrc --group Effect-blur --key NoiseStrength $([ "$PORTATIL" = 1 ] && echo 0 || echo 2)
 $W kwinrc --group org.kde.kdecoration2 --key library org.kde.breeze
 $W kwinrc --group org.kde.kdecoration2 --key theme Breeze
 # Pantalla de bloqueo con el mismo fondo
@@ -135,19 +140,30 @@ mkdir -p ~/.local/bin ~/.config/systemd/user
 cp -f tema/rgb/tinta-rgb.sh ~/.local/bin/tinta-rgb
 cp -f tema/rgb/tinta-rgb.service ~/.config/systemd/user/tinta-rgb.service
 systemctl --user daemon-reload
-systemctl --user enable tinta-rgb.service 2>/dev/null
+if command -v openrgb >/dev/null; then systemctl --user enable tinta-rgb.service 2>/dev/null
+else systemctl --user disable tinta-rgb.service 2>/dev/null; fi   # sin OpenRGB (p. ej. el portátil) no hay nada que encender
 "$P/tinta/al-entrar.sh"
 # Apagado: cierra los programas que bloquean (Steam) y despide el escritorio en polvo
 tema/apagado/instalar-apagado.sh
 # Fondo rotativo: cada hora el mismo fondo en escritorio, bloqueo, inicio de sesión y cristal de los widgets
 tema/fondo/instalar-fondo.sh
 # Disposición
-qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$(cat tema/disposicion.js)"
+DISP=$(cat tema/disposicion.js)
+# En el portátil la batería, la red y el volumen se quedan a la vista en el dock
+[ "$PORTATIL" = 1 ] && DISP=$(printf '%s\n' "$DISP" | sed -E 's/"org\.kde\.plasma\.(battery|networkmanagement|volume)",[[:space:]]*//g')
+qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$DISP"
 sleep 2
+systemctl --user stop plasma-plasmashell   # al cerrarse reescribe su configuración: editar después
 # Paneles translúcidos (deja ver el cristal y el desenfoque)
 for g in $(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]$' ~/.config/plasmashellrc | grep -oE '[0-9]+'); do
   $W plasmashellrc --group PlasmaViews --group "Panel $g" --key panelOpacity 2
 done
+# …menos el de la isla: opaco = variante solid/ sin marco (translúcido le pinta un cristal gris alrededor de la píldora)
+ISLA=$(grep -B2 '^plugin=org.tinta.isla$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep -oE '^\[Containments\]\[[0-9]+\]' | grep -oE '[0-9]+' | head -1)
+[ -n "$ISLA" ] && $W plasmashellrc --group PlasmaViews --group "Panel $ISLA" --key panelOpacity 1
+# Rendimiento pegado a la esquina superior izquierda
+sed -i -E 's/(Applet-[0-9]+:)[0-9]+,[0-9]+,(304,336,)/\18,8,\2/g' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
+systemctl --user start plasma-plasmashell
 # Tatakai (si está instalado): transparente, esquinas y barra de desplazamiento a juego
 [ -f "$HOME/Aplicaciones/Tatakai/Tatakai.AppImage" ] && tema/apps/tatakai/aplicar-tatakai.sh
 # Steam (si Millennium está instalado): tema Tinta. Con Steam abierto no se toca, para no cortar una partida

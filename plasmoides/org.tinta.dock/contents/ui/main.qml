@@ -29,7 +29,7 @@ PlasmoidItem {
     readonly property var alias: ({ "dolphin": "org.kde.dolphin", "konsole": "org.kde.konsole", "pear-desktop": "com.github.th-ch.youtube-music",
                                     "youtube-music": "com.github.th-ch.youtube-music", "Navigator": "firefox", "steamwebhelper": "steam" })
     readonly property string borde: "M14.5 1.5h19a13 13 0 0 1 13 13v19a13 13 0 0 1-13 13h-19a13 13 0 0 1-13-13v-19a13 13 0 0 1 13-13z"
-    function normal(id) { id = (id || "").replace(/\.desktop$/, ""); return alias[id] || id }
+    function normal(id) { id = String(id || "").replace(/\.desktop$/, ""); return alias[id] || id }
     function trazoDe(id) { return trazos[normal(id)] || borde }
 
     // ---- Apps con icono en el dock (id → nº de filas), para saber si un arranque ya tiene dónde pintarse

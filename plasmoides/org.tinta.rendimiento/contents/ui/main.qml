@@ -12,9 +12,9 @@ PlasmoidItem {
     preferredRepresentation: fullRepresentation
     Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
-    Sensors.Sensor { id: sCpu; sensorId: "cpu/all/usage"; updateRateLimit: 1500 }
-    Sensors.Sensor { id: sTemp; sensorId: "cpu/all/averageTemperature"; updateRateLimit: 1500 }
-    Sensors.Sensor { id: sRamU; sensorId: "memory/physical/used"; updateRateLimit: 1500 }
+    Sensors.Sensor { id: sCpu; sensorId: "cpu/all/usage"; updateRateLimit: T.portatil ? 3000 : 1500 }
+    Sensors.Sensor { id: sTemp; sensorId: "cpu/all/averageTemperature"; updateRateLimit: T.portatil ? 3000 : 1500 }
+    Sensors.Sensor { id: sRamU; sensorId: "memory/physical/used"; updateRateLimit: T.portatil ? 3000 : 1500 }
     Sensors.Sensor { id: sRamT; sensorId: "memory/physical/total" }
 
     function num(s) { var v = Number(s.value); return (s.value === undefined || s.value === null || isNaN(v)) ? NaN : v }
@@ -43,7 +43,7 @@ PlasmoidItem {
     function lanzar(orden) { if (ocupado) return; ocupado = true; aviso = ""; ex.connectSource("tinta-limpiar " + orden + " # " + Date.now()) }
     Timer { id: quitarAviso; interval: 3000; onTriggered: root.aviso = "" }
     Timer {
-        interval: 1500; running: true; repeat: true; triggeredOnStart: true
+        interval: T.portatil ? 3000 : 1500; running: true; repeat: true; triggeredOnStart: true
         onTriggered: {
             ex.connectSource("tinta-limpiar gpu")
             var v = root.num(sCpu); if (isNaN(v)) return
