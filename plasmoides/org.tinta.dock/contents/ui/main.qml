@@ -137,9 +137,20 @@ PlasmoidItem {
                     Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     Behavior on opacity { NumberAnimation { duration: 200 } }
                 }
+                // Burbuja de Plasma (cristal del tema, por encima del dock) en vez del ToolTip negro de Qt
+                PlasmaCore.ToolTipArea {
+                    anchors.fill: parent
+                    location: Plasmoid.location
+                    active: !menu.abierto
+                    mainText: tarea.model.AppName || tarea.model.display || ""
+                    subText: (tarea.model.ChildCount || 0) > 1 ? tarea.model.ChildCount + " ventanas"
+                           : tarea.model.IsWindow && tarea.model.display !== tarea.model.AppName ? (tarea.model.display || "") : ""
                 MouseArea {
                     id: zona
                     anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+                    // Se mira al pulsar: al soltar la ventana puede haber perdido ya el foco y el clic la volvía a activar
+                    property bool eraActiva: false
+                    onPressed: eraActiva = tarea.model.IsActive === true
                     onClicked: (m) => {
                         if (m.button === Qt.RightButton) { menu.abrir(tarea); return }
                         if (m.button === Qt.MiddleButton) { root.empezar(tarea.appId); tareas.requestNewInstance(tarea.indice); return }
@@ -150,13 +161,11 @@ PlasmoidItem {
                             var act = -1
                             for (var i = 0; i < n; i++) if (tareas.data(tareas.makeModelIndex(tarea.index, i), TaskManager.AbstractTasksModel.IsActive)) act = i
                             tareas.requestActivate(tareas.makeModelIndex(tarea.index, (act + 1) % n))
-                        } else if (tarea.model.IsActive) tareas.requestToggleMinimized(tarea.indice)
+                        } else if (zona.eraActiva || tarea.model.IsActive) tareas.requestToggleMinimized(tarea.indice)
                         else tareas.requestActivate(tarea.indice)
                     }
                 }
-                QQC.ToolTip.visible: zona.containsMouse && !menu.abierto
-                QQC.ToolTip.delay: 700
-                QQC.ToolTip.text: tarea.model.display || tarea.model.AppName || ""
+                }
             }
         }
     }

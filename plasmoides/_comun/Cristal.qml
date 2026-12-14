@@ -12,6 +12,9 @@ Item {
     property color tinte: T.cristal
     property bool moviendo: false        // true mientras se anima su posición: recalcula el fondo cada fotograma
     property point pos: Qt.point(0, 0)
+    // Dentro de una ventana flotante (no del escritorio): dónde está la ventana en la pantalla y cuánto mide esta.
+    property point origen: Qt.point(0, 0)
+    property size pantalla: Qt.size(0, 0)
     function actualizar() { var p = c.mapToItem(null, 0, 0); if (p.x !== pos.x || p.y !== pos.y) pos = p }
     Component.onCompleted: Qt.callLater(actualizar)
     onWidthChanged: actualizar(); onHeightChanged: actualizar()
@@ -29,8 +32,9 @@ Item {
     Item {
         id: fuente; anchors.fill: parent; visible: false; clip: true
         Image {
-            x: -c.pos.x; y: -c.pos.y
-            width: c.Window.window ? c.Window.window.width : 1920; height: c.Window.window ? c.Window.window.height : 1080
+            x: -c.pos.x - c.origen.x; y: -c.pos.y - c.origen.y
+            width: c.pantalla.width > 0 ? c.pantalla.width : c.Window.window ? c.Window.window.width : 1920
+            height: c.pantalla.height > 0 ? c.pantalla.height : c.Window.window ? c.Window.window.height : 1080
             source: c.fondoActual; fillMode: Image.PreserveAspectCrop; sourceSize: Qt.size(960, 540); asynchronous: true; cache: true
         }
     }

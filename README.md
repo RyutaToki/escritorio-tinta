@@ -42,16 +42,23 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 - **Fondo rotativo** (`tema/fondo/`): cada hora un fondo al azar de `~/Imágenes/Fondos de pantalla`, el mismo a la vez
   en escritorio, pantalla de bloqueo e inicio de sesión (`tinta-fondo-rotar` + `tinta-fondo.timer`). Deja además una copia
   reducida en `~/.local/state/tinta-fondo/` que el cristal de los widgets vigila, así que se actualizan sin reiniciar
-  Plasma. `tinta-fondo-rotar <archivo>` pone uno concreto.
-- **Disposición** (`tema/disposicion.js`): isla arriba, dock abajo y copia del dock oculta en el monitor de arriba.
+  Plasma. `tinta-fondo-rotar <archivo>` pone uno concreto; `tinta-fondo` (lo usa Cima) elige uno fijo, activa o para el
+  cambio automático y cambia el intervalo de 30 en 30 min.
+- **Disposición** (`tema/disposicion.js`): Cima arriba, reloj en el borde derecho, dock abajo y copia del dock oculta en el monitor de arriba.
 
 ### Widgets propios (`plasmoides/`)
-- **Isla** (`org.tinta.isla`): píldora flotante arriba con el estado de Claude y un chat rápido.
 - **Dock** (`org.tinta.dock`): lanzadores y ventanas agrupadas por app, punto crema para abierta, píldora
   naranja para activa y estela animada mientras arranca.
-- **Columna** (`org.tinta.columna`): reloj, semana con notas, reproductor y caja para preguntar a Claude.
-- **Rendimiento** (`org.tinta.rendimiento`): CPU, RAM y GPU, con botones para liberar memoria y borrar caché.
-- `_comun/`: piezas compartidas (cristal, barras, punto que late, Clawd y el **polvo** del apagado);
+- **Cima** (`org.tinta.cima`): panel que baja desde el centro de arriba. En reposo no se ve (franja de 4 px); al pasar el
+  ratón sale una pestaña con hora, fecha, CPU/RAM y notificaciones; al pulsarla (o con Meta+C), el panel con
+  **Inicio** (calendario con las notas de Tinta y notificaciones), **Multimedia** (lo que suena y los fondos, con cambio
+  automático) y **Rendimiento** (CPU, RAM, GPU, red, disco y batería). No aparece con una ventana a pantalla completa.
+  El widget vive invisible en el escritorio de la pantalla principal y dibuja su propia ventana flotante.
+- **Reloj** (`org.tinta.reloj`): gran anillo que asoma por el borde derecho de la pantalla principal. Su mitad visible
+  son 12 horas (sin AM/PM); las marcas de las horas pasadas se encienden en naranja y un punto luminoso marca el
+  momento. Dentro, la hora (horas en contorno, minutos en naranja) y la fecha.
+- **Rendimiento** (`org.tinta.rendimiento`): panel de rendimiento (CPU, RAM y GPU) como widget suelto (no se coloca por defecto).
+- `_comun/`: piezas compartidas (cristal, barras, gráficas, iconos de trazo fino, punto que late, el panel de rendimiento y el **polvo** del apagado);
   `instalar-plasmoides.sh` las copia en cada widget y los instala.
 
 ### Cursor
@@ -68,9 +75,14 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 - **`tinta-minimizadas`** (script): las ventanas minimizadas aparecen a la izquierda como miniaturas en vivo
   giradas en perspectiva, al estilo del Organizador visual de macOS. Clic: vuelve al frente; clic central: cerrar.
   Flota sobre las ventanas; solo se aparta ante algo a pantalla completa (entonces asoma tocando el borde izquierdo).
+  Si no caben todas, la columna se desplaza con la rueda.
 - **`tinta-minimizar`** (efecto, sustituye a la lámpara mágica): al minimizar, la ventana se estrecha como una
   lámpara hacia el lateral, justo al hueco donde aparecerá su miniatura; al restaurar, sale de ese hueco.
   Copia la colocación de las tarjetas de `tinta-minimizadas`: si cambias medidas en uno, cámbialas en el otro.
+- **`tinta-maximizar`** (script): maximizar deja la ventana en la zona a la derecha de la columna de minimizadas
+  (x=189, todo el alto, como Firefox) en vez de a toda la pantalla. Sigue maximizada para KWin (botón de restaurar,
+  restaurar devuelve su tamaño) y Rounded Corners le quita el redondeo para que encaje en las esquinas de la pantalla
+  (necesita Rounded Corners del 12-12-2026 o posterior: tema/kwin/reconstruir-esquinas.sh). Margen: `IZQ` en main.js.
 - **`tinta-apagado`**: el dock y el fondo se deshacen al apagar (lo carga la despedida, no se activa a mano).
 - Better Blur DX forzado en todas las ventanas, Rounded Corners y decoración Breeze sin separadores.
 
@@ -78,7 +90,7 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 Al confirmar el apagado, el escritorio se despide por fases: las ventanas se cierran en polvo, luego los widgets,
 después el dock, el fondo y el cursor, y la pantalla queda en negro.
 - `cierre-al-apagar` (+ servicio): detecta el apagado confirmado, cierra Steam y las apps que lo bloqueaban y
-  marca `/run/user/$UID/tinta-apagando` para que la isla oculte su ventana.
+  marca `/run/user/$UID/tinta-apagando` para que los widgets se deshagan.
 - `tinta-despedida` (+ servicio): dirige la animación; retiene un bloqueo *delay* de logind para que se vea
   (`logind-tinta-despedida.conf` sube el límite a 15 s). Ensayo sin apagar: `tinta-despedida --ensayo`.
 - `tinta-cursor-polvo`: capa transparente con una copia del cursor que también se deshace.
@@ -100,7 +112,8 @@ Detalles en `programas/README.md`; se instalan con `programas/instalar-programas
 
 ### Más
 - `tema/rgb/`: ratón y teclado en `#e2582c` con OpenRGB al iniciar sesión; placa y gráfica apagadas.
-- `bin/`: utilidades de los widgets (puente con Claude Code, liberar memoria, limpiar caché de paquetes, notas).
+- `bin/`: utilidades de los widgets (liberar memoria, limpiar caché de paquetes, notas, fondos y datos del sistema para Cima).
+- `tests/`: `python3 -m unittest tests/test_tinta_*.py` y `node --test tests/*.mjs`.
 - `selector/`: `cambiar-escritorio` y los hooks de entrada/salida de Tinta.
 - `tema/kwin/reconstruir-esquinas.sh`: recompila Rounded Corners si el paquete no carga con el KWin instalado.
 

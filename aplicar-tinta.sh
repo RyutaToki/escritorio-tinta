@@ -6,7 +6,7 @@ P="$HOME/.local/share/escritorios"
 FONDO="$HOME/Imágenes/Fondos/tinta-fondo.jpg"
 # Utilidades de los widgets y el selector de escritorios (en un sistema recién instalado aún no están)
 mkdir -p ~/.local/bin
-for f in tinta-claude tinta-borrar-cache tinta-limpiar tinta-notas; do install -m755 bin/$f ~/.local/bin/$f; done
+for f in tinta-borrar-cache tinta-limpiar tinta-notas tinta-fondo tinta-sistema; do install -m755 bin/$f ~/.local/bin/$f; done
 install -m755 selector/cambiar-escritorio ~/.local/bin/cambiar-escritorio
 export PATH="$HOME/.local/bin:$PATH"
 # Las que piden permisos (pkexec) van a /usr/local/bin con su política de polkit
@@ -92,6 +92,8 @@ $W kwinrc --group Plugins --key tinta-desintegrarEnabled true
 mkdir -p ~/.local/share/kwin/scripts
 rm -rf ~/.local/share/kwin/scripts/tinta-minimizadas && cp -a tema/kwin/tinta-minimizadas ~/.local/share/kwin/scripts/
 $W kwinrc --group Plugins --key tinta-minimizadasEnabled true
+rm -rf ~/.local/share/kwin/scripts/tinta-maximizar && cp -a tema/kwin/tinta-maximizar ~/.local/share/kwin/scripts/
+$W kwinrc --group Plugins --key tinta-maximizarEnabled true
 # Sin las reglas de transparencia de ESTACIÓN (sin desenfoque, Dolphin se veía lechoso)
 cp -f tema/kwinrulesrc ~/.config/kwinrulesrc
 $W kwinrc --group Effect-blur --key BlurStrength $([ "$PORTATIL" = 1 ] && echo 9 || echo 13)
@@ -164,11 +166,6 @@ systemctl --user stop plasma-plasmashell   # al cerrarse reescribe su configurac
 for g in $(grep -oE '^\[PlasmaViews\]\[Panel [0-9]+\]$' ~/.config/plasmashellrc | grep -oE '[0-9]+'); do
   $W plasmashellrc --group PlasmaViews --group "Panel $g" --key panelOpacity 2
 done
-# …menos el de la isla: opaco = variante solid/ sin marco (translúcido le pinta un cristal gris alrededor de la píldora)
-ISLA=$(grep -B2 '^plugin=org.tinta.isla$' ~/.config/plasma-org.kde.plasma.desktop-appletsrc | grep -oE '^\[Containments\]\[[0-9]+\]' | grep -oE '[0-9]+' | head -1)
-[ -n "$ISLA" ] && $W plasmashellrc --group PlasmaViews --group "Panel $ISLA" --key panelOpacity 1
-# Rendimiento pegado a la esquina superior izquierda
-sed -i -E 's/(Applet-[0-9]+:)[0-9]+,[0-9]+,(304,336,)/\18,8,\2/g' ~/.config/plasma-org.kde.plasma.desktop-appletsrc
 systemctl --user start plasma-plasmashell
 # Tatakai (si está instalado): transparente, esquinas y barra de desplazamiento a juego
 [ -f "$HOME/Aplicaciones/Tatakai/Tatakai.AppImage" ] && tema/apps/tatakai/aplicar-tatakai.sh

@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.cima", "Name": "Tinta · Cima", "Description": "Panel que baja desde arriba: hora, consumo y notificaciones; al pulsar, calendario, multimedia y rendimiento",
+    "Icon": "go-top", "Category": "Miscellaneous", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -9,7 +9,6 @@ var fondo   = "file:///var/lib/tinta-fondo/fondo.jpg"   // reserva si la carpeta
 var cristal = Qt.rgba(14/255, 13/255, 16/255, 0.42)
 var borde   = Qt.rgba(1, 1, 1, 0.16)
 var brillo  = Qt.rgba(1, 1, 1, 0.18)
-var isla    = "#08070a"
 var texto   = "#f3efe9"
 var suave   = "#b9b1a8"
 var tenue   = Qt.rgba(243/255, 239/255, 233/255, 0.45)

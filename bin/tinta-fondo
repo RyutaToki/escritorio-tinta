@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+# Fondos de pantalla para el panel Cima. Salida en JSON de una línea.
+#   tinta-fondo estado              → {"actual", "fondos", "auto", "minutos"}
+#   tinta-fondo poner <archivo>     → lo pone (tinta-fondo-rotar) y deja el fondo fijo (cambio automático apagado)
+#   tinta-fondo azar                → uno al azar; no toca el cambio automático
+#   tinta-fondo auto on|off         → activa o para tinta-fondo.timer
+#   tinta-fondo intervalo <min>     → cada cuánto cambia (múltiplos de 30, de 30 a 1440)
+import json, os, re, subprocess, sys
+from pathlib import Path
+
+CASA = Path.home()
+CARPETA = Path(os.environ.get("TINTA_FONDO_CARPETA", CASA / "Imágenes" / "Fondos de pantalla"))
+CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", CASA / ".config"))
+ESTADO = Path(os.environ.get("XDG_STATE_HOME", CASA / ".local" / "state")) / "tinta-fondo-actual"
+DROPIN = CONFIG / "systemd" / "user" / "tinta-fondo.timer.d" / "intervalo.conf"
+TIMER = "tinta-fondo.timer"
+EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def sistema(*args):
+    return subprocess.run(["systemctl", "--user", *args], capture_output=True, text=True)
+
+
+def minutos():
+    try:
+        m = re.search(r"OnUnitActiveSec=(\d+)min", DROPIN.read_text())
+        return int(m.group(1)) if m else 60
+    except OSError:
+        return 60
+
+
+def estado():
+    fondos = sorted((str(f) for f in CARPETA.iterdir() if f.is_file() and f.suffix.lower() in EXT),
+                    key=lambda s: s.lower()) if CARPETA.is_dir() else []
+    try:
+        actual = ESTADO.read_text().strip()
+    except OSError:
+        actual = ""
+    auto = sistema("is-active", TIMER).stdout.strip() == "active"
+    return {"actual": actual, "fondos": fondos, "auto": auto, "minutos": minutos()}
+
+
+def auto(encender):
+    sistema("enable" if encender else "disable", "--now", TIMER)
+
+
+def intervalo(pedido):
+    m = min(1440, max(30, int(pedido / 30.0 + 0.5) * 30))   # 75 → 90 (sin el redondeo al par de round)
+    DROPIN.parent.mkdir(parents=True, exist_ok=True)
+    DROPIN.write_text(f"[Timer]\nOnActiveSec=\nOnActiveSec={m}min\nOnUnitActiveSec=\nOnUnitActiveSec={m}min\n")
+    sistema("daemon-reload")
+    if sistema("is-active", TIMER).stdout.strip() == "active":
+        sistema("restart", TIMER)
+
+
+def main(a):
+    orden = a[0] if a else "estado"
+    if orden == "poner" and len(a) > 1:
+        subprocess.run(["tinta-fondo-rotar", a[1]])
+        auto(False)
+    elif orden == "azar":
+        subprocess.run(["tinta-fondo-rotar"])
+    elif orden == "auto" and len(a) > 1 and a[1] in ("on", "off"):
+        auto(a[1] == "on")
+    elif orden == "intervalo" and len(a) > 1 and a[1].lstrip("-").isdigit():
+        intervalo(int(a[1]))
+    elif orden != "estado":
+        print(__doc__ or "uso: tinta-fondo estado|poner|azar|auto|intervalo", file=sys.stderr)
+        return 2
+    print(json.dumps(estado(), ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

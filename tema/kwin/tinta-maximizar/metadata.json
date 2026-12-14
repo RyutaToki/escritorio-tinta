@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tinta" }],
+        "Description": "Las ventanas maximizadas ocupan la zona a la derecha de la columna de minimizadas (como Firefox) en vez de toda la pantalla. Siguen maximizadas para KWin, así que pierden las esquinas redondeadas.",
+        "EnabledByDefault": false,
+        "Id": "tinta-maximizar",
+        "License": "GPL",
+        "Name": "Maximizar a la zona Tinta"
+    },
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

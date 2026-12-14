@@ -12,17 +12,11 @@ for (var i = 0; i < ds.length; i++) {
     d.currentConfigGroup = ["General"];
     d.writeConfig("showToolbox", false);
     var g = screenGeometry(d.screen);
-    d.addWidget("org.tinta.rendimiento", 8, 8, 300, 340);
-    var col = d.addWidget("org.tinta.columna", g.width - 360 - 40, 34, 360, 920);
-    col.globalShortcut = "Meta+Space";
+    // Cima (panel que baja desde arriba): el widget no se ve; dibuja su propia ventana flotante arriba en el centro.
+    // Reloj lateral: ocupa todo el alto del borde derecho de la pantalla principal (el anillo asoma por el borde).
+    if (d.screen === 0) d.addWidget("org.tinta.reloj", g.width - Math.round(g.height * 0.47), 0, Math.round(g.height * 0.47), g.height);
+    if (d.screen === 0) { var cima = d.addWidget("org.tinta.cima", 0, g.height - 2, 1, 1); cima.globalShortcut = "Meta+C"; }
 }
-// Isla: panel superior transparente, centrado, que deja pasar las ventanas por debajo.
-var arriba = new Panel;
-arriba.location = "top"; arriba.height = 60; arriba.lengthMode = "fit"; arriba.alignment = "center";
-arriba.hiding = "windowsgobelow"; arriba.floating = true;
-arriba.opacity = "opaque"; // opaco = variante solid/ del tema, la única donde el borde superior es invisible
-var isla = arriba.addWidget("org.tinta.isla");
-isla.globalShortcut = "Meta+C";
 // Dock
 var dock = new Panel;
 dock.location = "bottom"; dock.height = 62; dock.lengthMode = "fit"; dock.alignment = "center";

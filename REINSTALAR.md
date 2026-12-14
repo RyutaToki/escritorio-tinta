@@ -3,7 +3,7 @@
 Guía para dejar el escritorio como estaba tras formatear (CachyOS / Arch con KDE Plasma 6).
 
 > Los scripts usan rutas fijas: el repo debe estar en `~/proyectos/escritorio-tinta` y algunos widgets
-> (`Tema.js`, `disposicion.js`, la isla y la columna) apuntan a `/home/ryutatoki`. Con otro usuario, cambia esas rutas.
+> (`Tema.js` y `disposicion.js`) apuntan a `/home/ryutatoki`. Con otro usuario, cambia esas rutas.
 
 ## 1. Paquetes
 

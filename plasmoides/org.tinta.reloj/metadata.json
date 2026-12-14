@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.reloj", "Name": "Tinta · Reloj", "Description": "Reloj lateral: anillo de 12 horas cuyas marcas se encienden con la hora",
+    "Icon": "preferences-system-time", "Category": "Date and Time", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

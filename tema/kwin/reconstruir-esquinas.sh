@@ -9,7 +9,9 @@ rm -rf "$W"; mkdir -p "$W"; cd "$W"
 git clone -q https://aur.archlinux.org/kwin-effect-rounded-corners-git.git
 cd kwin-effect-rounded-corners-git
 makepkg -s -f --noconfirm
-pacman -Q kwin-effect-rounded-corners >/dev/null 2>&1 && sudo pacman -Rdd --noconfirm kwin-effect-rounded-corners
+if pacman -Q kwin-effect-rounded-corners >/dev/null 2>&1; then
+  sudo pacman -Rdd --noconfirm kwin-effect-rounded-corners
+fi
 sudo pacman -U --noconfirm ./kwin-effect-rounded-corners-git-*.pkg.tar.zst
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect kwin4_effect_shapecorners >/dev/null 2>&1 || true
 qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect kwin4_effect_shapecorners >/dev/null

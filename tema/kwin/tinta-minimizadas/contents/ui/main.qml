@@ -1,8 +1,8 @@
 // Tinta · Minimizadas a la izquierda
 // Como el Organizador visual de macOS: cada ventana que minimizas aparece como una miniatura en vivo,
 // ligeramente girada, en una columna en el borde izquierdo. Clic = vuelve al frente; clic central = cerrar.
-// Flota siempre por encima de las ventanas; solo se aparta ante algo a pantalla completa (un vídeo, un juego),
-// y entonces tocar el borde izquierdo con el ratón la hace asomar.
+// Flota siempre por encima de las ventanas; se aparta ante algo a pantalla completa (un vídeo, un juego) o ante una
+// ventana colocada a mano sobre la franja izquierda, y entonces tocar el borde izquierdo con el ratón la hace asomar.
 import QtQuick
 import QtQuick.Window as QW
 import QtQuick.Effects
@@ -13,27 +13,31 @@ Item {
     id: raiz
 
     // ── Medidas y paleta (las de Tinta: tema/../plasmoides/_comun/Tema.js) ──
-    // Todas las tarjetas ocupan más o menos la misma superficie, con la forma de su ventana
-    // (las apaisadas, más anchas y bajas; las altas, más estrechas). Copiado en tinta-minimizar.
-    readonly property int superficie: 36000          // px² (≈ 240×150)
-    readonly property int anchoMin: 150
-    readonly property int anchoMax: 270
-    readonly property int altoMin: 100
-    readonly property int altoMax: 180
-    function medidas(p) {   // p = alto / ancho de la ventana
-        var w = Math.sqrt(superficie / p), h = Math.sqrt(superficie * p)
-        w = Math.max(anchoMin, Math.min(anchoMax, w)); h = Math.max(altoMin, Math.min(altoMax, h))
-        return { w: Math.round(w), h: Math.round(h) }
-    }
+    // Todas las tarjetas iguales, 240×170 (como la de una ventana casi cuadrada): la miniatura se encaja
+    // dentro con su forma y el fondo oscuro de la tarjeta rellena el resto. Copiado en tinta-minimizar.
+    readonly property int anchoMax: 240
+    readonly property int altoMax: 170
+    function medidas(p) { return { w: anchoMax, h: altoMax } }
     readonly property int separacion: 24
     readonly property int margen: 14          // distancia al borde de la pantalla
-    readonly property int maxTarjetas: 5
+    readonly property int maxTarjetas: 40
+    readonly property int relleno: 20         // aire arriba y abajo de la lista (sombras, zoom al pasar)
+    // La columna ocupa el lado izquierdo de arriba abajo (el rendimiento vive en la columna derecha). Si no
+    // caben todas, la lista se desplaza con la rueda del ratón. Copiado en tinta-minimizar.
+    readonly property int arriba: 16
+    readonly property int abajo: 16
+    readonly property int zonaY: area.y + arriba
+    readonly property int zonaAlto: area.height - arriba - abajo
+    function proporcionDe(w) {
+        return w && w.frameGeometry.width > 0 ? w.frameGeometry.height / w.frameGeometry.width : 0.62
+    }
     readonly property color texto: "#f3efe9"
     readonly property color acento: "#e2582c"
 
     // ── Estado ──
     property var mapa: ({})        // internalId → ventana
     property var cuando: ({})      // internalId → momento en que se minimizó (más reciente arriba)
+    property var recien: ({})      // internalId → cuándo entró su tarjeta (solo esas hacen la animación de llegada)
     property bool ocupado: false   // hay una ventana a pantalla completa en este escritorio
     property bool asomado: false   // el ratón ha tocado el borde izquierdo
     readonly property bool mostrar: modelo.count > 0 && (!ocupado || asomado)
@@ -67,24 +71,33 @@ Item {
         }
         nuevas.sort(function (a, b) { return (cuando[b] || 0) - (cuando[a] || 0) })
         nuevas = nuevas.slice(0, maxTarjetas)
+        var nueva = false
         mapa = m
         for (var j = modelo.count - 1; j >= 0; j--)
             if (nuevas.indexOf(modelo.get(j).uid) < 0) modelo.remove(j)
         for (var k = 0; k < nuevas.length; k++) {
             var donde = -1
             for (var n = 0; n < modelo.count; n++) if (modelo.get(n).uid === nuevas[k]) { donde = n; break }
-            if (donde < 0) modelo.insert(k, { uid: nuevas[k] })
+            if (donde < 0) { modelo.insert(k, { uid: nuevas[k] }); recien[nuevas[k]] = Date.now(); if (k === 0) nueva = true }
             else if (donde !== k) modelo.move(donde, k, 1)
         }
+        // Una recién minimizada entra arriba: la lista vuelve al principio para que se vea llegar.
+        if (nueva) Qt.callLater(function () { if (raiz.lista) raiz.lista.contentY = raiz.lista.originY - raiz.lista.topMargin })
         tapado.restart()
     }
 
-    // ¿Hay algo a pantalla completa? Entonces la franja se aparta (con ventanas normales o maximizadas, flota encima).
+    // ¿Hay algo encima de la columna? Se aparta si una ventana está a pantalla completa o si se ha colocado a mano
+    // dentro de la franja reservada de la izquierda (las maximizadas empiezan justo después, ver tinta-maximizar).
+    readonly property int reservado: 189      // copiado de IZQ en tinta-maximizar
+    function invade(w) {
+        var g = w.frameGeometry
+        return g.x < area.x + reservado - 4 && g.x + g.width > area.x
+    }
     function calcularTapado() {
         var pila = Workspace.windows, t = false
         for (var i = 0; i < pila.length && !t; i++) {
             var w = pila[i]
-            if (candidata(w) && w.fullScreen && !w.minimized && enEsteEscritorio(w)) t = true
+            if (candidata(w) && !w.minimized && enEsteEscritorio(w) && (w.fullScreen || invade(w))) t = true
         }
         ocupado = t
     }
@@ -93,7 +106,7 @@ Item {
 
     // KWin gestiona la franja como una ventana más: siempre encima y fuera del dock, Alt+Tab y paginador.
     function fijarFranja(w) {
-        if (!w || w.caption !== franja.title) return false
+        if (!w || w.caption !== "tinta-minimizadas") return false
         w.keepAbove = true; w.skipTaskbar = true; w.skipSwitcher = true; w.skipPager = true
         return true
     }
@@ -105,6 +118,7 @@ Item {
             raiz.refrescar()
         })
         w.fullScreenChanged.connect(function () { tapado.restart() })
+        w.frameGeometryChanged.connect(function () { tapado.restart() })
         w.desktopsChanged.connect(raiz.refrescar)
     }
 
@@ -118,10 +132,12 @@ Item {
         function onScreensChanged() { raiz.refrescar() }
         function onCursorPosChanged() {
             var p = Workspace.cursorPos
-            if (p.x <= raiz.area.x + 1 && p.y >= franja.y && p.y <= franja.y + franja.height) {
+            var f = raiz.franja
+            if (!f) return
+            if (p.x <= raiz.area.x + 1 && p.y >= f.y && p.y <= f.y + f.height) {
                 retirar.stop(); raiz.asomado = true
             } else if (raiz.asomado) {
-                if (p.x > raiz.area.x + franja.width + 24) { if (!retirar.running) retirar.start() }
+                if (p.x > raiz.area.x + f.width + 24) { if (!retirar.running) retirar.start() }
                 else retirar.stop()
             }
         }
@@ -137,16 +153,38 @@ Item {
     }
 
     // ── La franja ──
+    // La ventana nunca cambia de alto: si una ventana interna de KWin crece, Qt sigue pintando solo el tamaño
+    // con el que nació (las tarjetas de abajo no se ven). Cuando hace falta otro alto, se crea de nuevo.
+    readonly property int altoFranja: Math.max(1, Math.min(modelo.count * altoMax + Math.max(0, modelo.count - 1) * separacion
+                                                           + 2 * relleno, zonaAlto))
+    property int altoCreado: altoFranja
+    readonly property var franja: creador.object
+    readonly property var lista: franja ? franja.lista : null
+    onAltoFranjaChanged: Qt.callLater(recrear)
+    function recrear() {
+        if (altoCreado === altoFranja) return
+        creador.active = false
+        altoCreado = altoFranja
+        creador.active = true
+    }
+    Instantiator {
+        id: creador
+        delegate: ventanaFranja
+    }
+
+    Component {
+        id: ventanaFranja
     QW.Window {   // «Window» a secas es la clase de ventana de KWin
         id: franja
+        property alias lista: lista
         title: "tinta-minimizadas"
         flags: Qt.BypassWindowManagerHint | Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus | Qt.WindowStaysOnTopHint
         color: "transparent"
         transientParent: null    // sin esto Qt espera a que «se muestre» el Item raíz, que nunca es visible
         width: raiz.anchoMax + raiz.margen + 40
-        height: Math.max(1, Math.min(columna.implicitHeight + 40, raiz.area.height))
+        height: raiz.altoCreado
         x: raiz.area.x
-        y: raiz.area.y + Math.round((raiz.area.height - height) / 2)
+        y: raiz.zonaY + Math.round((raiz.zonaAlto - height) / 2)
         // Se mantiene visible mientras dura la animación de salida.
         visible: raiz.mostrar || contenido.x > -contenido.width + 1
         onHeightChanged: tapado.restart()
@@ -159,27 +197,37 @@ Item {
             Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
             Behavior on opacity { NumberAnimation { duration: 260 } }
 
-            Column {
-                id: columna
-                x: raiz.margen; anchors.verticalCenter: parent.verticalCenter
+            ListView {
+                id: lista
+                x: raiz.margen; width: parent.width - raiz.margen
+                height: Math.min(contentHeight + 2 * raiz.relleno, parent.height)
+                y: Math.round((parent.height - height) / 2)
+                topMargin: raiz.relleno; bottomMargin: raiz.relleno
                 spacing: raiz.separacion
-
-                move: Transition { NumberAnimation { properties: "y"; duration: 260; easing.type: Easing.OutCubic } }
-
-                Repeater {
-                    model: modelo
-                    delegate: Tarjeta {}
-                }
+                model: modelo
+                delegate: Tarjeta {}
+                cacheBuffer: 100000            // no recrear miniaturas al desplazarse
+                boundsBehavior: Flickable.StopAtBounds
+                flickDeceleration: 2500
+                displaced: Transition { NumberAnimation { properties: "y"; duration: 260; easing.type: Easing.OutCubic } }
+                Behavior on contentY { enabled: !lista.moving; NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            }
+            // Indicador discreto de que hay más tarjetas por encima o por debajo
+            Rectangle {
+                visible: lista.contentHeight > lista.height - 2 * raiz.relleno
+                x: 4; width: 3; radius: 1.5; color: raiz.texto; opacity: 0.35
+                y: lista.y + lista.visibleArea.yPosition * lista.height
+                height: Math.max(24, lista.visibleArea.heightRatio * lista.height)
             }
         }
+    }
     }
 
     component Tarjeta: Item {
         id: tarjeta
         required property string uid
         readonly property var ventana: raiz.mapa[uid] || null
-        readonly property real proporcion: ventana && ventana.frameGeometry.width > 0
-            ? ventana.frameGeometry.height / ventana.frameGeometry.width : 0.62
+        readonly property real proporcion: raiz.proporcionDe(ventana)
         readonly property bool encima: zona.containsMouse
 
         readonly property var medida: raiz.medidas(proporcion)
@@ -190,7 +238,10 @@ Item {
         // plana justo cuando llega, y luego se inclina.
         opacity: 0
         property bool asentada: false
-        Component.onCompleted: entrada.start()
+        Component.onCompleted: {
+            if (Date.now() - (raiz.recien[uid] || 0) < 1500) entrada.start()
+            else { opacity = 1; asentada = true }   // ya estaba (p. ej. al cargar el script)
+        }
         SequentialAnimation {
             id: entrada
             PauseAnimation { duration: 340 }
