@@ -12,8 +12,7 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 
 <p align="center">
   <img src="capturas/dock-menu.jpg" width="49%" alt="Dock y menú de aplicaciones">
-  <img src="capturas/widgets.jpg" width="25%" alt="Widgets de la columna">
-  <img src="capturas/rendimiento.jpg" width="22%" alt="Widget de rendimiento">
+  <img src="capturas/cima.jpg" width="49%" alt="Cima, el panel superior">
 </p>
 
 ![Konsole de cristal](capturas/konsole.jpg)
