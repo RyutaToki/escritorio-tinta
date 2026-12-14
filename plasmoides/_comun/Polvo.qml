@@ -2,6 +2,7 @@
 // (efecto de KWin «tinta-desintegrar»). Solo se dispara al apagar: `tinta-despedida` escribe "2" en la marca
 // cuando las ventanas ya se han cerrado; con cualquier otro valor el widget se ve con normalidad.
 import QtQuick
+import Qt.labs.folderlistmodel
 import "Tema.js" as T
 
 Item {
@@ -28,7 +29,11 @@ Item {
         }
         try { x.open("GET", "file://" + polvo.marca); x.send() } catch (e) {}
     }
-    Timer { interval: T.portatil ? 600 : 250; running: true; repeat: true; onTriggered: polvo.leer() }
+    // Sin marca no hay nada que leer: se vigila la carpeta (inotify, sin despertar a plasmashell) y solo mientras
+    // la marca existe se lee su contenido al ritmo de antes.
+    FolderListModel { id: vigia; folder: "file:///run/user/1000"; nameFilters: ["tinta-apagando"]; showDirs: false
+        onCountChanged: if (count > 0) polvo.leer(); else polvo.activo = false }
+    Timer { interval: T.portatil ? 600 : 250; running: vigia.count > 0; repeat: true; onTriggered: polvo.leer() }
 
     onActivoChanged: {
         if (activo) deshacer.restart()

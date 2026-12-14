@@ -35,6 +35,11 @@ def marcar_apagado(valor, simular=False):
         log(f"(simulación) marca de apagado -> {valor}")
         return
     try:
+        # "0" = sin marca: se borra, y así los widgets no tienen que vigilarla (solo leen mientras existe)
+        if valor == "0":
+            if os.path.exists(MARCA_APAGADO):
+                os.remove(MARCA_APAGADO)
+            return
         os.makedirs(os.path.dirname(MARCA_APAGADO), exist_ok=True)
         with open(MARCA_APAGADO, "w") as f:
             f.write(valor)

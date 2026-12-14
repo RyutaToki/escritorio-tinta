@@ -130,6 +130,11 @@ Item {
         function onCurrentActivityChanged() { raiz.refrescar() }
         function onWindowActivated() { tapado.restart() }
         function onScreensChanged() { raiz.refrescar() }
+    }
+    // El borde izquierdo solo importa con la columna apartada: así no se ejecuta JS en cada movimiento del ratón.
+    Connections {
+        target: Workspace
+        enabled: raiz.ocupado || raiz.asomado
         function onCursorPosChanged() {
             var p = Workspace.cursorPos
             var f = raiz.franja

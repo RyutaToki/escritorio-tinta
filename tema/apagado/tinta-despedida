@@ -46,6 +46,13 @@ def marca():
 
 
 def escribir(valor):
+    # "0" = sin marca: se borra, y así los widgets no tienen que vigilarla (solo leen mientras existe)
+    if valor == "0":
+        try:
+            os.remove(MARCA)
+        except FileNotFoundError:
+            pass
+        return
     os.makedirs(os.path.dirname(MARCA), exist_ok=True)
     with open(MARCA, "w") as f:
         f.write(valor)

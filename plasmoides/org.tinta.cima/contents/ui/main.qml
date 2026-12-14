@@ -5,6 +5,7 @@
 // Todo vive en una única ventana flotante de plasmashell. El widget en sí no ocupa nada (está en el escritorio).
 import QtQuick
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5
@@ -85,7 +86,10 @@ PlasmoidItem {
         }
         try { x.open("GET", "file://" + root.archivoApagado); x.send() } catch (e) {}
     }
-    Timer { interval: 1000; running: true; repeat: true; onTriggered: root.leerApagado() }
+    // Se vigila la carpeta (inotify) y solo mientras la marca existe se lee su contenido cada segundo.
+    FolderListModel { id: vigiaApagado; folder: "file:///run/user/1000"; nameFilters: ["tinta-apagando"]; showDirs: false
+        onCountChanged: if (count > 0) root.leerApagado(); else root.apagando = false }
+    Timer { interval: 1000; running: vigiaApagado.count > 0; repeat: true; onTriggered: root.leerApagado() }
 
     property bool arrancada: false
     Timer { interval: 1500; running: true; onTriggered: { root.arrancada = true; root.colocar() } }
