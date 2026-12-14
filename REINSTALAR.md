@@ -14,11 +14,12 @@ sudo pacman -S --needed git base-devel kvantum inter-font librsvg xorg-xcursorge
   squashfs-tools vesktop-bin
 
 # AUR (yay)
-yay -S --needed kwin-effects-better-blur-dx kwin-effect-rounded-corners-git padctl-bin
+yay -S --needed --removemake kwin-effects-better-blur-dx kwin-effect-rounded-corners-git padctl-bin otf-space-grotesk
 ```
 
 - **Millennium** (tema de Steam): `tema/apps/steam/instalar-millennium.sh` (parchea el paquete de AUR, que viene sin
   las bibliotecas de 64 bits).
+- **Space Grotesk** (`otf-space-grotesk`): la letra de la hora del reloj lateral; sin ella el Canvas cae a una letra diminuta.
 - **Tatakai**: AppImage en `~/Aplicaciones/Tatakai/Tatakai.AppImage`.
 - Tras cada actualización de KWin/Plasma los dos efectos de AUR dejan de cargar (se pierde el cristal y las esquinas):
   `yay -S --rebuild kwin-effects-better-blur-dx kwin-effect-rounded-corners-git` y reiniciar la sesión.
