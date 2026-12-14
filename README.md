@@ -65,6 +65,12 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 
 ### KWin
 - **`tinta-desintegrar`**: las ventanas se deshacen en polvo al cerrarse (shader propio).
+- **`tinta-minimizadas`** (script): las ventanas minimizadas aparecen a la izquierda como miniaturas en vivo
+  giradas en perspectiva, al estilo del Organizador visual de macOS. Clic: vuelve al frente; clic central: cerrar.
+  Flota sobre las ventanas; solo se aparta ante algo a pantalla completa (entonces asoma tocando el borde izquierdo).
+- **`tinta-minimizar`** (efecto, sustituye a la lámpara mágica): al minimizar, la ventana se estrecha como una
+  lámpara hacia el lateral, justo al hueco donde aparecerá su miniatura; al restaurar, sale de ese hueco.
+  Copia la colocación de las tarjetas de `tinta-minimizadas`: si cambias medidas en uno, cámbialas en el otro.
 - **`tinta-apagado`**: el dock y el fondo se deshacen al apagar (lo carga la despedida, no se activa a mano).
 - Better Blur DX forzado en todas las ventanas, Rounded Corners y decoración Breeze sin separadores.
 

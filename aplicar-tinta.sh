@@ -79,13 +79,19 @@ $W kwinrc --group Round-Corners --key Inclusions tatakai,firefox,thunderbird
 journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a different version' \
   && echo "AVISO: Rounded Corners no carga con este KWin. Ejecuta tema/kwin/reconstruir-esquinas.sh"
 for x in neongrid-entornos neongrid-juegos neongrid_halo; do $W kwinrc --group Plugins --key ${x}Enabled false; done
-# Minimizar con lámpara mágica; cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
+# Minimizar hacia el lateral (tinta-minimizar); cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
 mkdir -p ~/.local/share/kwin/effects
-for e in tinta-desintegrar tinta-apagado; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
-$W kwinrc --group Plugins --key magiclampEnabled true
+for e in tinta-desintegrar tinta-apagado tinta-minimizar; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
+# Minimizar: en vez de la lámpara mágica hacia el dock, tinta-minimizar la lleva al lateral, al hueco de su miniatura
+$W kwinrc --group Plugins --key magiclampEnabled false
+$W kwinrc --group Plugins --key tinta-minimizarEnabled true
 $W kwinrc --group Plugins --key squashEnabled false
 $W kwinrc --group Plugins --key scaleEnabled false
 $W kwinrc --group Plugins --key tinta-desintegrarEnabled true
+# Ventanas minimizadas como miniaturas en el borde izquierdo (al estilo del Organizador visual de macOS)
+mkdir -p ~/.local/share/kwin/scripts
+rm -rf ~/.local/share/kwin/scripts/tinta-minimizadas && cp -a tema/kwin/tinta-minimizadas ~/.local/share/kwin/scripts/
+$W kwinrc --group Plugins --key tinta-minimizadasEnabled true
 # Sin las reglas de transparencia de ESTACIÓN (sin desenfoque, Dolphin se veía lechoso)
 cp -f tema/kwinrulesrc ~/.config/kwinrulesrc
 $W kwinrc --group Effect-blur --key BlurStrength $([ "$PORTATIL" = 1 ] && echo 9 || echo 13)

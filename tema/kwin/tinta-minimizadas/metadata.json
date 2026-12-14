@@ -1,0 +1,13 @@
+{
+    "KPackageStructure": "KWin/Script",
+    "KPlugin": {
+        "Authors": [ { "Name": "Tinta" } ],
+        "Description": "Las ventanas minimizadas aparecen como miniaturas en el borde izquierdo, al estilo del Organizador visual de macOS",
+        "Icon": "window-minimize",
+        "Id": "tinta-minimizadas",
+        "License": "GPL",
+        "Name": "Tinta · Minimizadas a la izquierda",
+        "Version": "1.0"
+    },
+    "X-Plasma-API": "declarativescript"
+}

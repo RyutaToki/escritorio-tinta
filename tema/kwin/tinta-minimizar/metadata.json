@@ -1,0 +1,15 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tinta" }],
+        "Category": "Appearance",
+        "Description": "Al minimizar, la ventana se estrecha como una lámpara hacia el lateral izquierdo, justo al hueco donde aparecerá su miniatura (tinta-minimizadas).",
+        "EnabledByDefault": false,
+        "Id": "tinta-minimizar",
+        "License": "GPL",
+        "Name": "Minimizar al lateral (Tinta)"
+    },
+    "X-KDE-Ordering": 60,
+    "X-KWin-Exclusive-Category": "minimize",
+    "X-Plasma-API": "javascript"
+}
