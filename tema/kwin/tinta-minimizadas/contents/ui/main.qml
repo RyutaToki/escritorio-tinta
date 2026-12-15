@@ -40,7 +40,8 @@ Item {
     property var recien: ({})      // internalId → cuándo entró su tarjeta (solo esas hacen la animación de llegada)
     property bool ocupado: false   // hay una ventana a pantalla completa en este escritorio
     property bool asomado: false   // el ratón ha tocado el borde izquierdo
-    readonly property bool mostrar: modelo.count > 0 && (!ocupado || asomado)
+    property bool avisos: false    // el panel de avisos está abierto: la columna se esconde (ver vigilarAvisos)
+    readonly property bool mostrar: modelo.count > 0 && !avisos && (!ocupado || asomado)
     property rect area: Workspace.clientArea(KWin.MaximizeArea, Workspace.activeScreen, Workspace.currentDesktop)
 
     ListModel { id: modelo }      // { uid }
@@ -110,7 +111,18 @@ Item {
         w.keepAbove = true; w.skipTaskbar = true; w.skipSwitcher = true; w.skipPager = true
         return true
     }
+    // El panel de avisos (org.tinta.avisos) se titula «tinta-avisos · abierto» mientras está abierto.
+    function vigilarAvisos(w) {
+        function mirar() {
+            if (w.caption.indexOf("tinta-avisos") !== 0) return
+            raiz.avisos = w.caption.indexOf("abierto") > 0
+            if (raiz.avisos) raiz.asomado = false
+        }
+        w.captionChanged.connect(mirar)
+        mirar()
+    }
     function vigilar(w) {
+        vigilarAvisos(w)
         if (fijarFranja(w)) return
         if (!candidata(w)) return
         w.minimizedChanged.connect(function () {
@@ -125,7 +137,10 @@ Item {
     Connections {
         target: Workspace
         function onWindowAdded(w) { raiz.vigilar(w); Qt.callLater(raiz.refrescar) }
-        function onWindowRemoved(w) { Qt.callLater(raiz.refrescar) }
+        function onWindowRemoved(w) {
+            if (w.caption.indexOf("tinta-avisos") === 0) raiz.avisos = false
+            Qt.callLater(raiz.refrescar)
+        }
         function onCurrentDesktopChanged() { raiz.refrescar() }
         function onCurrentActivityChanged() { raiz.refrescar() }
         function onWindowActivated() { tapado.restart() }
@@ -199,8 +214,9 @@ Item {
             width: franja.width; height: franja.height
             x: raiz.mostrar ? 0 : -width
             opacity: raiz.mostrar ? 1 : 0
-            Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
-            Behavior on opacity { NumberAnimation { duration: 260 } }
+            // Al abrir los avisos se va rápido, por delante de las ventanas que se apartan (260 ms en tinta-maximizar).
+            Behavior on x { NumberAnimation { duration: raiz.avisos ? 180 : 320; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: raiz.avisos ? 140 : 260 } }
 
             ListView {
                 id: lista

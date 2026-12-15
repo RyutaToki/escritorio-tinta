@@ -81,13 +81,15 @@ journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a dif
 for x in neongrid-entornos neongrid-juegos neongrid_halo; do $W kwinrc --group Plugins --key ${x}Enabled false; done
 # Minimizar hacia el lateral (tinta-minimizar); cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
 mkdir -p ~/.local/share/kwin/effects
-for e in tinta-desintegrar tinta-apagado tinta-minimizar; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
+for e in tinta-desintegrar tinta-apagado tinta-minimizar tinta-avisos; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
 # Minimizar: en vez de la lámpara mágica hacia el dock, tinta-minimizar la lleva al lateral, al hueco de su miniatura
 $W kwinrc --group Plugins --key magiclampEnabled false
 $W kwinrc --group Plugins --key tinta-minimizarEnabled true
 $W kwinrc --group Plugins --key squashEnabled false
 $W kwinrc --group Plugins --key scaleEnabled false
 $W kwinrc --group Plugins --key tinta-desintegrarEnabled true
+# Panel de avisos y notificaciones: entran y salen deslizándose por la derecha
+$W kwinrc --group Plugins --key tinta-avisosEnabled true
 # Ventanas minimizadas como miniaturas en el borde izquierdo (al estilo del Organizador visual de macOS)
 mkdir -p ~/.local/share/kwin/scripts
 rm -rf ~/.local/share/kwin/scripts/tinta-minimizadas && cp -a tema/kwin/tinta-minimizadas ~/.local/share/kwin/scripts/
@@ -150,6 +152,16 @@ cp -f tema/rgb/tinta-rgb.service ~/.config/systemd/user/tinta-rgb.service
 systemctl --user daemon-reload
 if command -v openrgb >/dev/null; then systemctl --user enable tinta-rgb.service 2>/dev/null
 else systemctl --user disable tinta-rgb.service 2>/dev/null; fi   # sin OpenRGB (p. ej. el portátil) no hay nada que encender
+# Panel de avisos: dos dedos desde el borde derecho del touchpad (tinta-gesto). Solo si hay touchpad.
+if grep -qi touchpad /proc/bus/input/devices; then
+  pacman -Q python-evdev >/dev/null 2>&1 || sudo pacman -S --needed --noconfirm python-evdev
+  cmp -s tema/gesto/70-tinta-touchpad.rules /etc/udev/rules.d/70-tinta-touchpad.rules || {
+    sudo install -m644 tema/gesto/70-tinta-touchpad.rules /etc/udev/rules.d/
+    sudo udevadm control --reload && sudo udevadm trigger --subsystem-match=input; }
+  install -m755 bin/tinta-gesto ~/.local/bin/tinta-gesto
+  cp -f tema/gesto/tinta-gesto.service ~/.config/systemd/user/tinta-gesto.service
+  systemctl --user daemon-reload; systemctl --user enable tinta-gesto.service 2>/dev/null
+fi
 "$P/tinta/al-entrar.sh"
 # Apagado: cierra los programas que bloquean (Steam) y despide el escritorio en polvo
 tema/apagado/instalar-apagado.sh
@@ -175,5 +187,6 @@ if [ -e /usr/lib/millennium/libmillennium_x64.so ]; then
   else tema/apps/steam/aplicar-steam.sh; fi
 fi
 echo tinta > "$P/actual"
+systemctl --user restart --no-block tinta-gesto.service 2>/dev/null
 cambiar-escritorio --guardar
 echo "Tinta aplicado."

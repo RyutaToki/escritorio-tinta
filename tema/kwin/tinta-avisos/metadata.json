@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tinta" }],
+        "Category": "Appearance",
+        "Description": "El panel de avisos y las notificaciones de Tinta entran deslizándose desde la derecha y salen igual.",
+        "EnabledByDefault": false,
+        "Id": "tinta-avisos",
+        "License": "GPL",
+        "Name": "Avisos deslizantes (Tinta)"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript"
+}

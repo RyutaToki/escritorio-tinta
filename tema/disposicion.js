@@ -16,6 +16,8 @@ for (var i = 0; i < ds.length; i++) {
     // Reloj lateral: ocupa todo el alto del borde derecho de la pantalla principal (el anillo asoma por el borde).
     if (d.screen === 0) d.addWidget("org.tinta.reloj", g.width - Math.round(g.height * 0.47), 0, Math.round(g.height * 0.47), g.height);
     if (d.screen === 0) { var cima = d.addWidget("org.tinta.cima", 0, g.height - 2, 1, 1); cima.globalShortcut = "Meta+C"; }
+    // Avisos (notificaciones): tampoco se ve; su ventana entra por la derecha con Meta+N o dos dedos desde el borde del touchpad.
+    if (d.screen === 0) { var avisos = d.addWidget("org.tinta.avisos", 2, g.height - 2, 1, 1); avisos.globalShortcut = "Meta+N"; }
 }
 // Dock
 var dock = new Panel;
@@ -41,6 +43,12 @@ bandeja.writeConfig("hiddenItems", ["org.kde.kdeconnect", "org.kde.plasma.blueto
     "org.kde.plasma.networkmanagement", "org.kde.plasma.volume",
     "TelegramDesktop", "Cachy-Update", "steam", "chrome_status_icon_1", "KDE Connect Indicator"].join(","));
 bandeja.writeConfig("shownItems", "");
+// Sin el applet de notificaciones de Plasma: las emergentes y el historial los lleva org.tinta.avisos.
+bandeja.writeConfig("extraItems", ["org.kde.kdeconnect", "org.kde.plasma.bluetooth", "org.kde.plasma.cameraindicator",
+    "org.kde.plasma.clipboard", "org.kde.plasma.devicenotifier", "org.kde.plasma.manage-inputmethod", "org.kde.plasma.mediacontroller",
+    "org.kde.plasma.keyboardindicator", "org.kde.plasma.weather", "org.kde.kscreen", "org.kde.plasma.battery",
+    "org.kde.plasma.brightness", "org.kde.plasma.dwellclicker", "org.kde.plasma.keyboardlayout",
+    "org.kde.plasma.networkmanagement", "org.kde.plasma.volume"].join(","));
 bandeja.writeConfig("showAllItems", false);
 // Copia del dock en el borde superior del segundo monitor (el de arriba), oculta automáticamente
 if (screenCount > 1) {
@@ -57,5 +65,5 @@ if (screenCount > 1) {
     dock2.addWidget("org.kde.plasma.marginsseparator");
     var bandeja2 = dock2.addWidget("org.kde.plasma.systemtray");
     bandeja2.currentConfigGroup = ["General"];
-    ["hiddenItems", "shownItems", "showAllItems"].forEach(function (k) { bandeja2.writeConfig(k, bandeja.readConfig(k)); });
+    ["hiddenItems", "shownItems", "showAllItems", "extraItems"].forEach(function (k) { bandeja2.writeConfig(k, bandeja.readConfig(k)); });
 }

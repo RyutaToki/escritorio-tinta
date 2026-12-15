@@ -1,6 +1,6 @@
 // Cima: panel de Tinta que baja desde el centro de arriba de la pantalla.
 //   reposo  → nada visible; una franja transparente de 4 px recoge el ratón
-//   pestana → al pasar el ratón baja una pestaña con hora, fecha, CPU/RAM y notificaciones
+//   pestana → al pasar el ratón baja una pestaña con hora, fecha y CPU/RAM
 //   abierto → al pulsarla crece el panel con Inicio, Multimedia y Rendimiento
 // Todo vive en una única ventana flotante de plasmashell. El widget en sí no ocupa nada (está en el escritorio).
 import QtQuick
@@ -10,7 +10,6 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasma5support as P5
 import org.kde.taskmanager as TaskManager
-import org.kde.notificationmanager as NotificationManager
 import "comun"
 import "comun/Tema.js" as T
 import "Cima.js" as C
@@ -48,18 +47,6 @@ PlasmoidItem {
     signal salida(string orden, string texto)
     function orden(o) { ex.connectSource(o + " # " + Date.now()) }
     function citar(t) { return "'" + String(t).replace(/'/g, "'\\''") + "'" }
-
-    // ---------- Notificaciones (las de Plasma; las usan la pestaña y Inicio) ----------
-    NotificationManager.Notifications {
-        id: notificaciones
-        showNotifications: true; showJobs: false
-        showExpired: true; showDismissed: true
-        urgencies: NotificationManager.Notifications.LowUrgency | NotificationManager.Notifications.NormalUrgency
-                 | NotificationManager.Notifications.CriticalUrgency   // sin esto el modelo no deja pasar ninguna
-        sortMode: NotificationManager.Notifications.SortByDate
-        groupMode: NotificationManager.Notifications.GroupDisabled
-    }
-    readonly property var notis: notificaciones
 
     // ---------- Pantalla completa y apagado: no se enseña nada ----------
     TaskManager.TasksModel {

@@ -1,4 +1,4 @@
-// Sección Inicio de Cima: calendario del mes con las notas de Tinta y la lista de notificaciones.
+// Sección Inicio de Cima: calendario del mes con las notas de Tinta (las notificaciones están en el panel Avisos).
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
@@ -57,7 +57,7 @@ Item {
                         Repeater {
                             model: semana
                             Item {
-                                width: (ini.width / 2 - 31) / 7; height: 25
+                                width: parent.parent.width / 7; height: 25
                                 readonly property string k: C.claveDia(modelData.anio, modelData.mes0, modelData.dia)
                                 readonly property bool esHoy: k === C.claveDia(ini.hoy.getFullYear(), ini.hoy.getMonth(), ini.hoy.getDate())
                                 readonly property bool conNota: !!ini.notas[k]
@@ -105,46 +105,6 @@ Item {
                         }
                     }
                 }
-            }
-        }
-
-        // ---------------- Notificaciones ----------------
-        Tarjeta {
-            Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 1
-            titulo: "Notificaciones"
-            derecha: [ Boton { texto: "Limpiar todo"; visible: lista.count > 0
-                onPulsado: { for (var i = ini.cima.notis.count - 1; i >= 0; i--) ini.cima.notis.close(ini.cima.notis.index(i, 0)) } } ]
-            ListView {
-                id: lista; anchors.fill: parent; clip: true; spacing: 6
-                model: ini.cima ? ini.cima.notis : null
-                boundsBehavior: Flickable.StopAtBounds
-                delegate: Rectangle {
-                    width: lista.width; height: 46; radius: 13; color: Qt.rgba(1, 1, 1, 0.05)
-                    Rectangle {
-                        id: baldosa; x: 8; anchors.verticalCenter: parent.verticalCenter; width: 30; height: 30; radius: 9
-                        color: Qt.rgba(226 / 255, 88 / 255, 44 / 255, 0.18)
-                        Kirigami.Icon { anchors.centerIn: parent; width: 18; height: 18
-                            source: model.applicationIconName || model.iconName || "preferences-desktop-notification" }
-                    }
-                    Column {
-                        anchors.left: baldosa.right; anchors.leftMargin: 9; anchors.right: cruz.left; anchors.rightMargin: 6
-                        anchors.verticalCenter: parent.verticalCenter
-                        Text { width: parent.width; elide: Text.ElideRight; color: T.texto; font.family: T.fuente; font.pixelSize: 12
-                            text: model.applicationName || model.summary || "" }
-                        Text { width: parent.width; elide: Text.ElideRight; color: T.suave; font.family: T.fuente; font.pixelSize: 11
-                            textFormat: Text.PlainText
-                            text: (model.applicationName ? (model.summary || "") + (model.body ? " · " : "") : "")
-                                  + String(model.body || "").replace(/<[^>]*>/g, "") }
-                    }
-                    Icono {
-                        id: cruz; nombre: "cerrar"; lado: 13; anchors.right: parent.right; anchors.rightMargin: 12
-                        anchors.verticalCenter: parent.verticalCenter; opacity: zonaX.containsMouse ? 1 : 0.6
-                        MouseArea { id: zonaX; anchors.fill: parent; anchors.margins: -5; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-                            onClicked: ini.cima.notis.close(ini.cima.notis.index(index, 0)) }
-                    }
-                }
-                Text { anchors.centerIn: parent; visible: lista.count === 0; text: "Sin notificaciones"
-                    color: T.tenue; font.family: T.fuente; font.pixelSize: 12 }
             }
         }
     }

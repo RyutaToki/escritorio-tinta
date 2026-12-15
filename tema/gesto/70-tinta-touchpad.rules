@@ -1,0 +1,2 @@
+# Tinta: deja leer el touchpad a quien está sentado delante (lo usa tinta-gesto para el panel de avisos).
+KERNEL=="event*", SUBSYSTEM=="input", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"

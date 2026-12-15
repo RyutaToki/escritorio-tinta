@@ -1,0 +1,14 @@
+[Unit]
+Description=Tinta · gesto de dos dedos desde el borde derecho para el panel de avisos
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# Solo en Tinta (el selector de escritorios guarda el actual)
+ExecCondition=/bin/sh -c '[ "$$(cat %h/.local/share/escritorios/actual 2>/dev/null)" = tinta ]'
+ExecStart=%h/.local/bin/tinta-gesto
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

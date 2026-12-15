@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.avisos", "Name": "Tinta · Avisos", "Description": "Panel de notificaciones que entra por la derecha (dos dedos desde el borde del touchpad o Meta+N)",
+    "Icon": "preferences-desktop-notification", "Category": "Miscellaneous", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

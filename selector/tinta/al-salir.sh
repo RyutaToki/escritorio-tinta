@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Al salir de Tinta: deja Konsole como estaba fuera (barras, lanzador de serie).
 P="$HOME/.local/share/escritorios"; T="$P/tinta"; E="$HOME/.local/state/konsolestaterc"
+systemctl --user stop tinta-gesto.service 2>/dev/null   # el gesto de avisos es solo de Tinta
 [ -f "$E" ] && cp -f "$E" "$T/konsolestaterc"
 [ -f "$T/fuera-konsolestaterc" ] && cp -f "$T/fuera-konsolestaterc" "$E"
 A="$HOME/.local/share/applications/org.kde.konsole.desktop"

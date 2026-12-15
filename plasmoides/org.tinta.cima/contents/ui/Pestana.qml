@@ -1,4 +1,4 @@
-// Pestaña de Cima: hora, fecha, CPU y RAM en minibarras y la campana con el número de notificaciones.
+// Pestaña de Cima: hora, fecha, CPU y RAM en minibarras.
 import QtQuick
 import org.kde.ksysguard.sensors as Sensors
 import "comun"
@@ -35,15 +35,4 @@ Row {
         font.family: T.fuente; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
     Mini { titulo: "CPU"; valor: p.frac(sCpu.value, 100) }
     Mini { titulo: "RAM"; valor: p.frac(sRamU.value, sRamT.value) }
-    Row {
-        spacing: 4; anchors.verticalCenter: parent.verticalCenter
-        readonly property int n: p.cima && p.cima.notis ? p.cima.notis.count : 0
-        Icono { nombre: "campana"; lado: 16; anchors.verticalCenter: parent.verticalCenter }
-        Rectangle {
-            visible: parent.n > 0; anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(18, cuenta.implicitWidth + 10); height: 16; radius: 8; color: T.acento
-            Text { id: cuenta; anchors.centerIn: parent; text: parent.parent.n > 99 ? "99+" : parent.parent.n
-                color: "#111"; font.family: T.fuente; font.pixelSize: 11; font.weight: Font.Bold }
-        }
-    }
 }
