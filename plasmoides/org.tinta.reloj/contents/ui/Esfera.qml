@@ -4,12 +4,15 @@
 // costaba ~0,8 s de CPU en cada cambio de minuto); ahora cada minuto solo se repintan los minutos y el punto.
 //   anillo (pista y marcas) y horas: cada hora · fecha: cada día · minutos y punto: cada minuto
 import QtQuick
+import QtQuick.Effects
+import org.kde.kirigami as Kirigami
 import "comun/Tema.js" as T
 import "Reloj.js" as R
 
 Item {
     id: esfera
     property date ahora: new Date()
+    property var tiempo: ({})          // {temp, icono, texto} de tinta-tiempo (main.qml), o vacío
 
     // Lo que dispara cada capa
     readonly property int hora: ahora.getHours()
@@ -154,6 +157,30 @@ Item {
                 c.fillText(texto[k], fx, esfera.base + esfera.tam * 0.2 + ft * 1.6)
                 fx += c.measureText(texto[k]).width + esp
             }
+        }
+    }
+
+    // ---------- El tiempo: bajo la fecha, con su mismo estilo (icono simbólico, «7° · LLUVIA») ----------
+    Row {
+        id: lineaTiempo
+        readonly property real ft: Math.round(0.0249 * esfera.h)
+        visible: esfera.tiempo && esfera.tiempo.temp !== undefined
+        x: esfera.xTexto + 0.004 * esfera.h
+        y: esfera.base + esfera.tam * 0.2 + ft * 1.6 + ft * 0.85
+        spacing: ft * 0.5
+        layer.enabled: true
+        layer.effect: MultiEffect { shadowEnabled: true; shadowColor: Qt.rgba(0, 0, 0, 0.6); shadowBlur: 0.6; shadowVerticalOffset: 0.005 * esfera.h }
+        Kirigami.Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            width: lineaTiempo.ft * 1.35; height: width
+            source: (esfera.tiempo.icono || "weather-clouds") + "-symbolic"
+            isMask: true; color: T.suave
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: esfera.tiempo.temp + "° · " + String(esfera.tiempo.texto || "").toUpperCase()
+            color: T.suave
+            font.family: T.fuente; font.pixelSize: lineaTiempo.ft; font.letterSpacing: lineaTiempo.ft * 0.35
         }
     }
 }

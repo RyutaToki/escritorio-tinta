@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""El tiempo para el reloj lateral de Tinta. Imprime JSON de una línea: {"temp", "icono", "texto"}, o {} si no hay dato.
+Pide a Open-Meteo (sin cuenta ni clave) con las coordenadas del fondo día/noche (tinta-fondo-momento: conf o zona
+horaria), redondeadas a 2 decimales; es lo único que sale del equipo. Caché en ~/.cache/tinta-tiempo.json: no vuelve
+a pedir antes de 25 min y, si falla la red, sirve el último dato mientras tenga menos de 3 h."""
+import importlib.machinery, importlib.util, json, os, sys, time, urllib.parse, urllib.request
+from pathlib import Path
+
+URL = os.environ.get("TINTA_TIEMPO_URL", "https://api.open-meteo.com/v1/forecast")
+CACHE = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "tinta-tiempo.json"
+FRESCO, CADUCA = 25 * 60, 3 * 3600
+
+# Código WMO → (icono de día, icono de noche, texto)
+CODIGOS = [
+    ((0,), "weather-clear", "weather-clear-night", "Despejado"),
+    ((1, 2), "weather-few-clouds", "weather-few-clouds-night", "Poco nuboso"),
+    ((3,), "weather-overcast", "weather-overcast", "Nublado"),
+    ((45, 48), "weather-fog", "weather-fog", "Niebla"),
+    ((51, 53, 55, 56, 57), "weather-showers-scattered", "weather-showers-scattered", "Llovizna"),
+    ((61, 63, 65), "weather-showers", "weather-showers", "Lluvia"),
+    ((66, 67), "weather-freezing-rain", "weather-freezing-rain", "Lluvia helada"),
+    ((71, 73, 75, 77, 85, 86), "weather-snow", "weather-snow", "Nieve"),
+    ((80, 81, 82), "weather-showers-scattered", "weather-showers-scattered", "Chubascos"),
+    ((95, 96, 99), "weather-storm", "weather-storm", "Tormenta"),
+]
+
+
+def traducir(codigo, dia):
+    for codigos, icono_dia, icono_noche, texto in CODIGOS:
+        if codigo in codigos:
+            return (icono_dia if dia else icono_noche), texto
+    return ("weather-clouds" if dia else "weather-clouds-night"), "Nuboso"
+
+
+def coordenadas():
+    # tinta-fondo-momento va instalado al lado; en el repo está en tema/fondo
+    aqui = Path(os.path.realpath(__file__)).parent
+    for ruta in (aqui / "tinta-fondo-momento", aqui.parent / "tema" / "fondo" / "tinta-fondo-momento"):
+        if ruta.is_file():
+            try:
+                cargador = importlib.machinery.SourceFileLoader("tinta_fondo_momento", str(ruta))
+                spec = importlib.util.spec_from_loader("tinta_fondo_momento", cargador)
+                m = importlib.util.module_from_spec(spec); cargador.exec_module(m)
+                return m.coordenadas()
+            except Exception:
+                break
+    return 40.4, -3.68
+
+
+def pedir():
+    lat, lon = coordenadas()
+    consulta = urllib.parse.urlencode({"latitude": round(lat, 2), "longitude": round(lon, 2),
+                                       "current": "temperature_2m,weather_code,is_day", "timezone": "auto"})
+    with urllib.request.urlopen(f"{URL}?{consulta}", timeout=10) as r:
+        actual = json.load(r)["current"]
+    icono, texto = traducir(int(actual["weather_code"]), bool(actual["is_day"]))
+    return {"temp": round(float(actual["temperature_2m"])), "icono": icono, "texto": texto}
+
+
+def main():
+    try:
+        cache = json.loads(CACHE.read_text())
+        edad = time.time() - float(cache["cuando"])
+        guardado = cache["datos"]
+    except (OSError, ValueError, KeyError, TypeError):
+        edad, guardado = None, None
+    if guardado is not None and edad < FRESCO:
+        datos = guardado
+    else:
+        try:
+            datos = pedir()
+            CACHE.parent.mkdir(parents=True, exist_ok=True)
+            CACHE.write_text(json.dumps({"cuando": time.time(), "datos": datos}))
+        except Exception:
+            datos = guardado if guardado is not None and edad < CADUCA else {}
+    print(json.dumps(datos, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

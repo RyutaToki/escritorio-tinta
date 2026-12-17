@@ -6,7 +6,7 @@ P="$HOME/.local/share/escritorios"
 FONDO="$HOME/Imágenes/Fondos/tinta-fondo.jpg"
 # Utilidades de los widgets y el selector de escritorios (en un sistema recién instalado aún no están)
 mkdir -p ~/.local/bin
-for f in tinta-borrar-cache tinta-limpiar tinta-notas tinta-fondo tinta-sistema; do install -m755 bin/$f ~/.local/bin/$f; done
+for f in tinta-borrar-cache tinta-limpiar tinta-notas tinta-fondo tinta-sistema tinta-tiempo; do install -m755 bin/$f ~/.local/bin/$f; done
 install -m755 selector/cambiar-escritorio ~/.local/bin/cambiar-escritorio
 export PATH="$HOME/.local/bin:$PATH"
 # Las que piden permisos (pkexec) van a /usr/local/bin con su política de polkit

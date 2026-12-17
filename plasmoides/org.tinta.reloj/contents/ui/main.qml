@@ -6,6 +6,7 @@ import QtQuick.Window
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasma5support as P5
 import "comun"
 import "comun/Tema.js" as T
 import "Reloj.js" as R
@@ -39,8 +40,22 @@ PlasmoidItem {
             width: Math.ceil(0.42 * pantallaAlto); height: pantallaAlto
             x: pantallaAncho - width - caja.origen.x; y: -caja.origen.y
             ahora: caja.ahora
+            tiempo: root.tiempo
         }
     }
+    // El tiempo (bin/tinta-tiempo, con su propia caché): al cargar y cada 30 min
+    property var tiempo: ({})
+    P5.DataSource {
+        id: ex; engine: "executable"
+        onNewData: (src, data) => {
+            try { root.tiempo = JSON.parse(data["stdout"] || "{}") } catch (e) { root.tiempo = {} }
+            disconnectSource(src)
+        }
+    }
+    Timer { interval: (root.tiempo.temp !== undefined ? 30 : 5) * 60 * 1000   // sin dato (sin red al arrancar): reintenta antes
+        running: true; repeat: true; triggeredOnStart: true
+        onTriggered: ex.connectSource("$HOME/.local/bin/tinta-tiempo # " + Date.now()) }
+
     // Al apagar, cuando ya se han cerrado las ventanas, el reloj se deshace en polvo (ver comun/Polvo.qml).
     Polvo { objetivo: root.fullRepresentationItem; retraso: 0 }
 }

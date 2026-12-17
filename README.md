@@ -78,7 +78,9 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   y la columna de minimizadas se esconde; al cerrarlo todo vuelve a su sitio. KWin lo sabe por el título de la ventana.
 - **Reloj** (`org.tinta.reloj`): semicírculo que sale del borde derecho de la pantalla principal (centro en el borde, a
   media altura, aunque Plasma mueva la caja del widget; el Anillo usa el mismo). Son 12 horas (sin AM/PM); las marcas de las horas pasadas se encienden en naranja y un punto luminoso marca el
-  momento. Dentro, la hora (horas en contorno, minutos en naranja) y la fecha.
+  momento. Dentro, la hora (horas en contorno, minutos en naranja), la fecha y, debajo, el tiempo («7° · LLUVIA»):
+  `bin/tinta-tiempo` lo pide a Open-Meteo (sin cuenta) cada 30 min con las coordenadas del fondo día/noche
+  redondeadas, y guarda caché en `~/.cache/tinta-tiempo.json`; sin red, la línea desaparece.
 - **Rendimiento** (`org.tinta.rendimiento`): panel de rendimiento (CPU, RAM y GPU) como widget suelto (no se coloca por defecto).
 - `_comun/`: piezas compartidas (cristal, barras, gráficas, iconos de trazo fino, punto que late, el panel de rendimiento y el **polvo** del apagado);
   `instalar-plasmoides.sh` las copia en cada widget y los instala.
