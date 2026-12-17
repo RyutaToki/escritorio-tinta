@@ -135,6 +135,13 @@ después el dock, el fondo y el cursor, y la pantalla queda en negro.
 - `tinta-cursor-polvo`: capa transparente con una copia del cursor que también se deshace.
 - `instalar-apagado.sh` lo instala todo.
 
+### Bienvenida al entrar (`tema/kwin/tinta-bienvenida/`)
+Lo contrario de la despedida: al iniciar sesión, el fondo de pantalla (con el reloj y los demás widgets del escritorio)
+se forma desde el polvo —los granos vuelven con el viento y se asientan— y después el Riel. Es un efecto de KWin con
+el mismo shader que `tinta-apagado`, a la inversa; KWin lo carga al arrancar y solo actúa durante el primer minuto, así
+que reiniciar plasmashell a mitad de sesión no lo repite. Ensayo: cargarlo con
+`qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect tinta-bienvenida` y reiniciar plasmashell antes de un minuto.
+
 ### Aplicaciones a juego (`tema/apps/`)
 - **Firefox**: ventana de cristal, páginas internas y YouTube en Tinta.
 - **Thunderbird**: ventana de cristal, carpetas con píldora naranja y lista de mensajes en tarjetas.

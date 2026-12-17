@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [{ "Name": "Tinta" }],
+        "Category": "Appearance",
+        "Description": "Bienvenida al iniciar sesión: el fondo (con los widgets del escritorio) y después el Riel se forman desde el polvo, lo contrario de la despedida al apagar.",
+        "EnabledByDefault": false,
+        "Id": "tinta-bienvenida",
+        "License": "GPL",
+        "Name": "Bienvenida al entrar (Tinta)"
+    },
+    "X-KDE-Ordering": 61,
+    "X-Plasma-API": "javascript"
+}

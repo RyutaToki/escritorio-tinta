@@ -99,7 +99,7 @@ journalctl --user -b -o cat 2>/dev/null | grep -q 'shapecorners.*built for a dif
 for x in neongrid-entornos neongrid-juegos neongrid_halo; do $W kwinrc --group Plugins --key ${x}Enabled false; done
 # Minimizar hacia el lateral (tinta-minimizar); cerrar desintegrando en polvo (efecto propio; abrir: zoom suave)
 mkdir -p ~/.local/share/kwin/effects
-for e in tinta-desintegrar tinta-apagado tinta-minimizar tinta-avisos; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
+for e in tinta-desintegrar tinta-apagado tinta-bienvenida tinta-minimizar tinta-avisos; do rm -rf ~/.local/share/kwin/effects/$e && cp -a tema/kwin/$e ~/.local/share/kwin/effects/; done
 # Minimizar: en vez de la lámpara mágica hacia el dock, tinta-minimizar la lleva al lateral, al hueco de su miniatura
 $W kwinrc --group Plugins --key magiclampEnabled false
 # Portátil: sin zoom de pantalla (su gesto de touchpad chocaba con los de Tinta). Sobremesa: el zoom como venga en KDE.
@@ -109,6 +109,8 @@ $W kwinrc --group Plugins --key tinta-minimizarEnabled true
 $W kwinrc --group Plugins --key squashEnabled false
 $W kwinrc --group Plugins --key scaleEnabled false
 $W kwinrc --group Plugins --key tinta-desintegrarEnabled true
+# Bienvenida al entrar: el fondo y el Riel se forman desde el polvo (solo actúa en el primer minuto de la sesión)
+$W kwinrc --group Plugins --key tinta-bienvenidaEnabled true
 # Panel de avisos y notificaciones: entran y salen deslizándose por la derecha
 $W kwinrc --group Plugins --key tinta-avisosEnabled true
 # Ventanas minimizadas como miniaturas en el borde izquierdo (al estilo del Organizador visual de macOS)
