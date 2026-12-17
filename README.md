@@ -42,12 +42,20 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   en escritorio, pantalla de bloqueo e inicio de sesión (`tinta-fondo-rotar` + `tinta-fondo.timer`). Deja además una copia
   reducida en `~/.local/state/tinta-fondo/` que el cristal de los widgets vigila, así que se actualizan sin reiniciar
   Plasma. `tinta-fondo-rotar <archivo>` pone uno concreto; `tinta-fondo` (lo usa Cima) elige uno fijo, activa o para el
-  cambio automático y cambia el intervalo de 30 en 30 min.
-- **Disposición** (`tema/disposicion.js`): Cima arriba, avisos y reloj en el borde derecho, dock abajo y copia del dock oculta en el monitor de arriba.
+  cambio automático y cambia el intervalo de 30 en 30 min. Si el fondo se cambia fuera de Tinta (ajustes de Plasma,
+  Dolphin…), `tinta-fondo-seguir.path` lo detecta y rehace las copias, para que el cristal no se quede con el anterior.
+- **Disposición** (`tema/disposicion.js`): Cima arriba, avisos y reloj en el borde derecho, el Riel (dock vertical) en el
+  borde izquierdo, con la columna de minimizadas pegada a él, y copia del Riel oculta en el otro monitor.
 
 ### Widgets propios (`plasmoides/`)
 - **Dock** (`org.tinta.dock`): lanzadores y ventanas agrupadas por app, punto crema para abierta, píldora
-  naranja para activa y estela animada mientras arranca.
+  naranja para activa y estela animada mientras arranca. Va en el Riel, en vertical (también
+  sirve en un panel horizontal).
+- **Anillo** (`org.tinta.anillo`): menú de inicio (tecla Windows o el botón de arriba del Riel). El anillo del reloj
+  se enciende y las apps salen a lo largo de él: rueda o ↑↓ para girar, ←→ para cambiar de categoría (Todas,
+  Fijadas y las de KDE), escribir para buscar con KRunner, Intro para abrir y botones de bloquear, suspender,
+  reiniciar y apagar. Usa los modelos de Kicker (los de Kickoff). Lleva la esfera del reloj: marcas de las horas pasadas,
+  punto de la hora y la hora con la fecha encima del nombre. Al abrirlo asoma también el Riel.
 - **Cima** (`org.tinta.cima`): panel que baja desde el centro de arriba. En reposo no se ve (franja de 4 px); al pasar el
   ratón sale una pestaña con hora, fecha y CPU/RAM; al pulsarla (o con Meta+C), el panel con
   **Inicio** (calendario con las notas de Tinta), **Multimedia** (lo que suena y los fondos, con cambio
@@ -56,11 +64,11 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
 - **Avisos** (`org.tinta.avisos`): panel de notificaciones, una tarjeta de cristal alta que entra por la derecha al
   arrastrar **dos dedos desde el borde derecho del touchpad** hacia la izquierda (o con Meta+N); el gesto contrario,
   Esc o pulsar fuera lo cierran. El gesto lo detecta `bin/tinta-gesto` (servicio de usuario `tinta-gesto`, lee el
-  touchpad con python-evdev gracias a la regla udev `tema/gesto/70-tinta-touchpad.rules`); solo se instala si hay touchpad.
+  touchpad con python-evdev gracias a la regla udev `tema/gesto/70-tinta-touchpad.rules`); solo se instala en el portátil.
   Al abrirse, las ventanas que quedarían debajo se deslizan a la izquierda para dejarle hueco (lo hace `tinta-maximizar`)
   y la columna de minimizadas se esconde; al cerrarlo todo vuelve a su sitio. KWin lo sabe por el título de la ventana.
-- **Reloj** (`org.tinta.reloj`): gran anillo que asoma por el borde derecho de la pantalla principal. Su mitad visible
-  son 12 horas (sin AM/PM); las marcas de las horas pasadas se encienden en naranja y un punto luminoso marca el
+- **Reloj** (`org.tinta.reloj`): semicírculo que sale del borde derecho de la pantalla principal (centro en el borde, a
+  media altura, aunque Plasma mueva la caja del widget; el Anillo usa el mismo). Son 12 horas (sin AM/PM); las marcas de las horas pasadas se encienden en naranja y un punto luminoso marca el
   momento. Dentro, la hora (horas en contorno, minutos en naranja) y la fecha.
 - **Rendimiento** (`org.tinta.rendimiento`): panel de rendimiento (CPU, RAM y GPU) como widget suelto (no se coloca por defecto).
 - `_comun/`: piezas compartidas (cristal, barras, gráficas, iconos de trazo fino, punto que late, el panel de rendimiento y el **polvo** del apagado);
@@ -81,11 +89,14 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   giradas en perspectiva, al estilo del Organizador visual de macOS. Clic: vuelve al frente; clic central: cerrar.
   Flota sobre las ventanas; solo se aparta ante algo a pantalla completa (entonces asoma tocando el borde izquierdo).
   Si no caben todas, la columna se desplaza con la rueda.
+  **Windows+X** la desactiva: queda siempre escondida y solo sale arrastrando 2 dedos desde el borde izquierdo del
+  touchpad hacia dentro (lo detecta `bin/tinta-gesto`); 2 dedos hacia la izquierda o recuperar una ventana la
+  esconden. Otra vez Windows+X la activa. **Windows+Q** cierra la ventana.
 - **`tinta-minimizar`** (efecto, sustituye a la lámpara mágica): al minimizar, la ventana se estrecha como una
   lámpara hacia el lateral, justo al hueco donde aparecerá su miniatura; al restaurar, sale de ese hueco.
   Copia la colocación de las tarjetas de `tinta-minimizadas`: si cambias medidas en uno, cámbialas en el otro.
 - **`tinta-maximizar`** (script): maximizar deja la ventana en la zona a la derecha de la columna de minimizadas
-  (x=189, todo el alto, como Firefox) en vez de a toda la pantalla. Sigue maximizada para KWin (botón de restaurar,
+  (x=189, todo el alto, como Firefox) en vez de a toda la pantalla; con la columna desactivada (Windows+X), todo el ancho. Sigue maximizada para KWin (botón de restaurar,
   restaurar devuelve su tamaño) y Rounded Corners le quita el redondeo para que encaje en las esquinas de la pantalla
   (necesita Rounded Corners del 12-12-2026 o posterior: tema/kwin/reconstruir-esquinas.sh). Margen: `IZQ` en main.js.
   También aparta las ventanas cuando se abre el panel de avisos (`AVISOS`, `DURACION` en main.js).
@@ -133,7 +144,11 @@ cd escritorio-tinta
 ```
 
 `aplicar-tinta.sh` construye e instala el tema, iconos, cursor, Kvantum, efectos de KWin, Konsole, Discord,
-RGB y el apagado, y aplica la disposición. Las rutas al fondo de pantalla (`~/Imágenes/Fondos/tinta-fondo.jpg`)
+RGB y el apagado, y aplica la disposición. Al empezar pregunta si es un **portátil o un sobremesa** (por defecto lo
+elegido la última vez, guardado en `~/.config/tinta-equipo`, o lo que diga el chasis; `TINTA_PORTATIL=0/1` lo fuerza).
+Solo cambian las cosas del portátil: gestos de dos dedos del touchpad (avisos y minimizadas, sin el zoom de pantalla que
+chocaba con ellos), desenfoque más ligero, batería y red a la vista y sin RGB. En el sobremesa no se instala
+`tinta-gesto` (se quita si estaba) y Windows+X es la única forma de sacar las minimizadas escondidas. Las rutas al fondo de pantalla (`~/Imágenes/Fondos/tinta-fondo.jpg`)
 están en `aplicar-tinta.sh`, `tema/disposicion.js` y `plasmoides/_comun/Tema.js`.
 
 `aplicar-tinta.sh` también instala el fondo rotativo. Los programas propios van aparte:

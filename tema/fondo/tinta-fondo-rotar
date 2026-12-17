@@ -2,7 +2,10 @@
 # Elige un fondo al azar de la carpeta y lo pone a la vez en escritorio, bloqueo e inicio de sesión.
 # Uso: tinta-fondo-rotar            → uno al azar distinto del actual
 #      tinta-fondo-rotar <archivo>  → ese en concreto
+#      tinta-fondo-rotar --sin-escritorio <archivo> → Plasma ya lo tiene puesto (tinta-fondo-seguir): solo las copias
 set -euo pipefail
+ESCRITORIO=1
+[ "${1:-}" = --sin-escritorio ] && { ESCRITORIO=0; shift; }
 CARPETA="$HOME/Imágenes/Fondos de pantalla"
 ESTADO="$HOME/.local/state/tinta-fondo-actual"
 LOGIN=/var/lib/tinta-fondo/fondo.jpg
@@ -36,7 +39,8 @@ for k in Image PreviewImage; do
   kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key $k "$URL"
 done
 
-# Escritorio (todas las pantallas, con fundido)
-plasma-apply-wallpaperimage "$NUEVO" >/dev/null 2>&1 || true
-
+# Antes que el escritorio: así tinta-fondo-seguir, que salta al guardar Plasma, ya lo ve como puesto
 mkdir -p "$(dirname "$ESTADO")"; printf '%s' "$NUEVO" > "$ESTADO"
+
+# Escritorio (todas las pantallas, con fundido)
+if [ "$ESCRITORIO" = 1 ]; then plasma-apply-wallpaperimage "$NUEVO" >/dev/null 2>&1 || true; fi

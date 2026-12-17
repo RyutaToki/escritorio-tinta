@@ -19,13 +19,13 @@ for (var i = 0; i < ds.length; i++) {
     // Avisos (notificaciones): tampoco se ve; su ventana entra por la derecha con Meta+N o dos dedos desde el borde del touchpad.
     if (d.screen === 0) { var avisos = d.addWidget("org.tinta.avisos", 2, g.height - 2, 1, 1); avisos.globalShortcut = "Meta+N"; }
 }
-// Dock
+// Riel: el dock va en vertical en el borde izquierdo, centrado y siempre escondido (asoma al llevar el ratón al
+// borde). Arriba, la burbuja del Anillo (menú de inicio, también con la tecla Windows); luego las apps; abajo la bandeja
+// y la sesión (suspender y apagar). Diseño: maqueta «Riel + panel» (solo la barra).
 var dock = new Panel;
-dock.location = "bottom"; dock.height = 62; dock.lengthMode = "fit"; dock.alignment = "center";
-dock.hiding = "dodgewindows"; dock.floating = true;
-var menu = dock.addWidget("org.kde.plasma.kickoff");
-menu.currentConfigGroup = ["General"]; // imagen no cuadrada con ruta absoluta: Kickoff la escala al alto del dock en vez de redondearla a 32 px
-menu.writeConfig("icon", "/home/ryutatoki/.local/share/escritorio-tinta/menu.svg");
+dock.location = "left"; dock.height = 60; dock.lengthMode = "fit"; dock.alignment = "center";
+dock.hiding = "autohide"; dock.floating = true;
+dock.addWidget("org.tinta.anillo");
 // Dock propio (org.tinta.dock): la estela naranja recorre el icono mientras la app arranca
 var tareas = dock.addWidget("org.tinta.dock");
 tareas.currentConfigGroup = ["General"];
@@ -50,14 +50,13 @@ bandeja.writeConfig("extraItems", ["org.kde.kdeconnect", "org.kde.plasma.bluetoo
     "org.kde.plasma.brightness", "org.kde.plasma.dwellclicker", "org.kde.plasma.keyboardlayout",
     "org.kde.plasma.networkmanagement", "org.kde.plasma.volume"].join(","));
 bandeja.writeConfig("showAllItems", false);
-// Copia del dock en el borde superior del segundo monitor (el de arriba), oculta automáticamente
+dock.addWidget("org.tinta.sesion");
+// Copia del Riel en el borde izquierdo del segundo monitor, oculta automáticamente
 if (screenCount > 1) {
     var dock2 = new Panel("org.kde.panel"); dock2.screen = 1;
-    dock2.location = "top"; dock2.height = 62; dock2.lengthMode = "fit"; dock2.alignment = "center";
+    dock2.location = "left"; dock2.height = 60; dock2.lengthMode = "fit"; dock2.alignment = "center";
     dock2.hiding = "autohide"; dock2.floating = true; dock2.opacity = "translucent";
-    var menu2 = dock2.addWidget("org.kde.plasma.kickoff");
-    menu2.currentConfigGroup = ["General"];
-    menu2.writeConfig("icon", "/home/ryutatoki/.local/share/escritorio-tinta/menu.svg");
+    dock2.addWidget("org.tinta.anillo");
     tareas.currentConfigGroup = ["General"];
     var tareas2 = dock2.addWidget("org.tinta.dock");
     tareas2.currentConfigGroup = ["General"];
@@ -66,4 +65,5 @@ if (screenCount > 1) {
     var bandeja2 = dock2.addWidget("org.kde.plasma.systemtray");
     bandeja2.currentConfigGroup = ["General"];
     ["hiddenItems", "shownItems", "showAllItems", "extraItems"].forEach(function (k) { bandeja2.writeConfig(k, bandeja.readConfig(k)); });
+    dock2.addWidget("org.tinta.sesion");
 }

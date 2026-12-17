@@ -17,3 +17,13 @@ function posMarca(i) { return i / 11 }
 
 // Dónde va el punto: avanza de marca en marca con la hora; en la última hora (las 11) espera abajo
 function posicion(h, m) { return Math.min(((h % 12) + m / 60) / 11, 1) }
+
+// El reloj es un semicírculo que sale del borde derecho: centro en el borde, a media altura (coordenadas de pantalla)
+function medidas(ancho, alto) {
+    var diametro = 0.8178 * alto
+    return { cx: ancho, cy: alto / 2, radio: 0.46 * diametro, diametro: diametro }
+}
+
+// Ángulo (radianes, como en Canvas: y hacia abajo) de una posición 0…1 del medio anillo: 0 arriba, 1 abajo, por la
+// izquierda. Medio círculo exacto: de −90° (arriba, en el borde) a −270° (abajo, en el borde).
+function angulo(fr) { return -Math.PI / 2 - fr * Math.PI }

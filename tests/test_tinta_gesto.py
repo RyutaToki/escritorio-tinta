@@ -27,7 +27,22 @@ class Detector(unittest.TestCase):
         self.assertEqual(recorrido(gesto.Detector(), 0.97, 0.70), ["abrir"])
 
     def test_no_abre_desde_centro(self):
-        self.assertEqual(recorrido(gesto.Detector(), 0.60, 0.30), [])
+        self.assertNotIn("abrir", recorrido(gesto.Detector(), 0.60, 0.30))
+
+    # Minimizadas (columna izquierda, modo desactivado con Windows+X): 2 dedos desde el borde izquierdo hacia
+    # dentro la sacan; 2 dedos hacia la izquierda la esconden.
+    def test_muestra_minimizadas_desde_borde_izquierdo(self):
+        self.assertEqual(recorrido(gesto.Detector(), 0.03, 0.30), ["mostrar"])
+
+    def test_muestra_con_dedos_uno_al_lado_del_otro(self):
+        # el dedo de la izquierda en el borde, el otro ya fuera de la franja
+        self.assertEqual(recorrido(gesto.Detector(), 0.20, 0.47, sep=(0.17, 0.0)), ["mostrar"])
+
+    def test_esconde_minimizadas_hacia_izquierda(self):
+        self.assertEqual(recorrido(gesto.Detector(), 0.60, 0.30), ["esconder"])
+
+    def test_desde_centro_hacia_derecha_no_muestra(self):
+        self.assertEqual(recorrido(gesto.Detector(), 0.40, 0.70), ["cerrar"])
 
     def test_no_abre_con_un_dedo(self):
         self.assertEqual(recorrido(gesto.Detector(), 0.97, 0.70, dedos=1), [])

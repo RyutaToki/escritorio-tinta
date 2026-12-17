@@ -2,6 +2,7 @@
 // empezando en las 12, sin AM/PM); las marcas de las horas pasadas se encienden en naranja y un punto luminoso marca el momento.
 // Dentro, la hora: horas en contorno crema, minutos en naranja, y la fecha espaciada.
 import QtQuick
+import QtQuick.Window
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
@@ -20,8 +21,21 @@ PlasmoidItem {
         property date ahora: new Date()
         Timer { interval: T.portatil ? 20000 : 5000; running: true; repeat: true
             onTriggered: { var d = new Date(); if (d.getMinutes() !== caja.ahora.getMinutes()) caja.ahora = d } }
+        // La esfera va pegada al borde derecho de la pantalla y a todo su alto, esté donde esté la caja del widget
+        // (Plasma a veces la deja algo separada del borde): así el semicírculo siempre sale del lateral.
+        property point origen: Qt.point(0, 0)            // esquina de la caja en la pantalla
+        function situar() { var p = caja.mapToItem(null, 0, 0); if (p.x !== origen.x || p.y !== origen.y) origen = p }
+        Component.onCompleted: situar()
+        onWidthChanged: situar(); onHeightChanged: situar()
+        Timer { interval: 3000; running: true; repeat: true; onTriggered: caja.situar() }   // por si se mueve
         // La esfera va en capas que solo se repintan cuando cambia lo suyo (ver Esfera.qml)
-        Esfera { anchors.fill: parent; ahora: caja.ahora }
+        Esfera {
+            readonly property real pantallaAncho: caja.Window.width > 0 ? caja.Window.width : caja.origen.x + caja.width
+            readonly property real pantallaAlto: caja.Window.height > 0 ? caja.Window.height : caja.height
+            width: Math.ceil(0.42 * pantallaAlto); height: pantallaAlto
+            x: pantallaAncho - width - caja.origen.x; y: -caja.origen.y
+            ahora: caja.ahora
+        }
     }
     // Al apagar, cuando ya se han cerrado las ventanas, el reloj se deshace en polvo (ver comun/Polvo.qml).
     Polvo { objetivo: root.fullRepresentationItem; retraso: 0 }

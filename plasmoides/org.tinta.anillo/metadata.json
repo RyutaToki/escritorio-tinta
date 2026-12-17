@@ -1,0 +1,6 @@
+{
+  "KPlugin": { "Id": "org.tinta.anillo", "Name": "Tinta · Anillo", "Description": "Menú de inicio: las apps salen a lo largo del anillo del reloj (tecla Windows)",
+    "Icon": "start-here-kde-plasma", "Category": "Application Launchers", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

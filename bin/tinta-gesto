@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # tinta-gesto: abre el panel de avisos (org.tinta.avisos) al arrastrar dos dedos en el touchpad
 # desde el borde derecho hacia la izquierda; el gesto contrario lo cierra si está abierto.
+# En espejo, dos dedos desde el borde izquierdo hacia dentro sacan la columna de ventanas minimizadas
+# (tinta-minimizadas, cuando está desactivada con Windows+X) y dos dedos hacia la izquierda la esconden.
 # Lee el touchpad sin capturarlo (el desplazamiento normal sigue funcionando) e invoca el
 # atajo global del widget por DBus de kglobalaccel.
 import configparser, os, subprocess, sys, time
@@ -18,7 +20,7 @@ class Detector:
         self._reset()
 
     def _reset(self):
-        self.inicio = None     # (t, x media, y media, ¿empezó en el borde?)
+        self.inicio = None     # (t, x media, y media, ¿empezó en el borde derecho?, ¿y en el izquierdo?)
         self.hecho = False     # ya disparó (o se anuló) en este gesto
 
     def toque(self, t, dedos):
@@ -33,9 +35,10 @@ class Detector:
         x = sum(p[0] for p in dedos) / 2
         y = sum(p[1] for p in dedos) / 2
         if self.inicio is None:
-            self.inicio = (t, x, y, max(p[0] for p in dedos) >= self.borde)   # basta el dedo de más a la derecha
+            # basta el dedo más cercano al borde
+            self.inicio = (t, x, y, max(p[0] for p in dedos) >= self.borde, min(p[0] for p in dedos) <= 1 - self.borde)
             return None
-        t0, x0, y0, en_borde = self.inicio
+        t0, x0, y0, en_borde, en_izq = self.inicio
         if t - t0 > self.tiempo:
             self.hecho = True; return None
         dx, dy = x - x0, y - y0
@@ -44,11 +47,9 @@ class Detector:
         self.hecho = True
         if abs(dx) <= 2 * abs(dy):
             return None
-        if dx < 0 and en_borde:
-            return "abrir"
-        if dx > 0:
-            return "cerrar"
-        return None
+        if dx < 0:
+            return "abrir" if en_borde else "esconder"
+        return "mostrar" if en_izq else "cerrar"
 
 
 def id_widget():
@@ -70,6 +71,14 @@ def alternar():
         print("tinta-gesto: no encuentro el widget org.tinta.avisos", file=sys.stderr); return
     subprocess.run(["gdbus", "call", "--session", "-d", "org.kde.kglobalaccel", "-o", "/component/plasmashell",
                     "-m", "org.kde.kglobalaccel.Component.invokeShortcut", f"activate widget {i}"],
+                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def minimizadas(acc):
+    """Atajos sin tecla que registra el script de KWin tinta-minimizadas."""
+    nombre = "Tinta minimizadas: mostrar (gesto)" if acc == "mostrar" else "Tinta minimizadas: esconder (gesto)"
+    subprocess.run(["gdbus", "call", "--session", "-d", "org.kde.kglobalaccel", "-o", "/component/kwin",
+                    "-m", "org.kde.kglobalaccel.Component.invokeShortcut", nombre],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -109,7 +118,9 @@ def bucle():
             acc = det.toque(time.monotonic(), pts)
             if depurar and (acc or (antes is None) != (det.inicio is None)):
                 print(f"dedos={len(pts)} {[(round(x, 2), round(y, 2)) for x, y in pts]} inicio={det.inicio} acción={acc}", flush=True)
-            if acc == "abrir" and not ESTADO.exists():
+            if acc in ("mostrar", "esconder"):
+                minimizadas(acc)
+            elif acc == "abrir" and not ESTADO.exists():
                 alternar()
             elif acc == "cerrar" and ESTADO.exists():
                 alternar()

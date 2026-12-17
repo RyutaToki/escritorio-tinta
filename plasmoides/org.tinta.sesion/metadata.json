@@ -1,0 +1,5 @@
+{
+  "KPlugin": { "Id": "org.tinta.sesion", "Name": "Tinta · Sesión", "Description": "Suspender y apagar, al pie del Riel",
+    "Icon": "system-shutdown", "Category": "System Information", "License": "GPL-3.0", "Version": "1.0", "Authors": [{ "Name": "Tinta" }] },
+  "KPackageStructure": "Plasma/Applet", "X-Plasma-API-Minimum-Version": "6.0"
+}

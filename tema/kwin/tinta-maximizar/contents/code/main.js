@@ -1,9 +1,17 @@
-// Maximizar = ocupar la pantalla menos la columna izquierda (minimizadas), sin dejar de estar maximizada:
+// Maximizar = ocupar la pantalla menos la columna izquierda (minimizadas, si está activada), sin dejar de estar maximizada:
 // así KWin pone el botón de restaurar y Rounded Corners quita el redondeo (las esquinas encajan con la pantalla).
 // Además, cuando se abre el panel de avisos (org.tinta.avisos) las ventanas que quedarían debajo se deslizan a la
 // izquierda para dejarle hueco, y vuelven a su sitio al cerrarlo. Este script es el único que mueve ventanas,
 // para que el ajuste de las maximizadas y el desplazamiento no se peleen.
 const IZQ = 189;          // ancho reservado a la izquierda (medido sobre Firefox)
+// Con la columna de minimizadas desactivada (Windows+X en tinta-minimizadas) no hay nada que respetar: maximizar
+// ocupa todo el ancho. tinta-minimizadas avisa invocando estos dos atajos sin tecla.
+let libre = false;
+function reajustarTodas() { workspace.windowList().forEach(w => { if (w.normalWindow) ajustarMax(w); }); }
+registerShortcut("Tinta maximizar: todo el ancho", "Maximizar sin dejar hueco a la columna de minimizadas", "",
+                 () => { libre = true; reajustarTodas(); });
+registerShortcut("Tinta maximizar: respetar la columna", "Maximizar dejando hueco a la columna de minimizadas", "",
+                 () => { libre = false; reajustarTodas(); });
 const AVISOS = 380 + 2 * 14;   // tarjeta de avisos + su separación a cada lado (copiado de org.tinta.avisos)
 const DURACION = 260;     // como la tarjeta de avisos al entrar (OutCubic)
 
@@ -80,7 +88,8 @@ function vigilarPanel(w) {
 function zona(w) {
     const a = workspace.clientArea(KWin.MaximizeArea, w);
     const d = deseo.has(w) ? (apartado.get(w) || 0) : 0;
-    return { x: a.x + IZQ - d, y: a.y, width: a.width - IZQ, height: a.height };
+    const izq = libre ? 0 : IZQ;
+    return { x: a.x + izq - d, y: a.y, width: a.width - izq, height: a.height };
 }
 function copia(g) { return { x: g.x, y: g.y, width: g.width, height: g.height }; }
 function igual(g, z) {
@@ -93,8 +102,25 @@ function ajustarMax(w) {
     if (!igual(w.frameGeometry, z)) w.frameGeometry = z;
 }
 
+// ── Anillo (menú de inicio, org.tinta.anillo) ──
+// Ocupa toda la pantalla (su desenfoque también va detrás del Riel), pero como ventana normal y no a pantalla
+// completa: así el Riel, que mientras el Anillo está abierto se queda a la vista, se dibuja por encima.
+function esAnillo(w) { return w.caption.indexOf("tinta-anillo") === 0; }
+function ajustarAnillo(w) {
+    const z = workspace.clientArea(KWin.FullScreenArea, w);
+    if (w.fullScreen) w.fullScreen = false;
+    if (w.keepAbove) w.keepAbove = false;
+    if (!igual(w.frameGeometry, z)) w.frameGeometry = z;
+}
+
 function vigilar(w) {
     vigilarPanel(w);
+    if (esAnillo(w)) {
+        w.frameGeometryChanged.connect(() => ajustarAnillo(w));
+        w.fullScreenChanged.connect(() => ajustarAnillo(w));
+        ajustarAnillo(w);
+        return;
+    }
     if (!w.normalWindow) return;
     let previa = null;            // tamaño de antes de maximizar, para restaurarlo
     const ajustar = () => ajustarMax(w);

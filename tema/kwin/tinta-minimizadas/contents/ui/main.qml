@@ -3,6 +3,8 @@
 // ligeramente girada, en una columna en el borde izquierdo. Clic = vuelve al frente; clic central = cerrar.
 // Flota siempre por encima de las ventanas; se aparta ante algo a pantalla completa (un vídeo, un juego) o ante una
 // ventana colocada a mano sobre la franja izquierda, y entonces tocar el borde izquierdo con el ratón la hace asomar.
+// Windows+X la desactiva: entonces está siempre escondida y solo sale arrastrando 2 dedos desde el borde izquierdo del
+// touchpad hacia dentro (2 dedos hacia la izquierda, o recuperar una ventana, la esconden). Otra vez Windows+X la reactiva.
 import QtQuick
 import QtQuick.Window as QW
 import QtQuick.Effects
@@ -40,8 +42,42 @@ Item {
     property var recien: ({})      // internalId → cuándo entró su tarjeta (solo esas hacen la animación de llegada)
     property bool ocupado: false   // hay una ventana a pantalla completa en este escritorio
     property bool asomado: false   // el ratón ha tocado el borde izquierdo
-    property bool avisos: false    // el panel de avisos está abierto: la columna se esconde (ver vigilarAvisos)
-    readonly property bool mostrar: modelo.count > 0 && !avisos && (!ocupado || asomado)
+    property bool avisos: false    // el panel de avisos o el Anillo están abiertos: la columna se esconde (ver vigilarAvisos)
+    property bool siempre: true    // Windows+X: activada (como siempre) o desactivada (solo con el gesto)
+    property bool gesto: false     // desactivada y sacada con el gesto de 2 dedos
+    readonly property bool mostrar: modelo.count > 0 && !avisos && (siempre ? (!ocupado || asomado) : gesto)
+
+    ShortcutHandler {
+        name: "Tinta minimizadas: activar o desactivar"
+        text: "Activar o desactivar la columna de ventanas minimizadas"
+        sequence: "Meta+X"
+        onActivated: {
+            raiz.siempre = !raiz.siempre
+            raiz.gesto = false; raiz.asomado = false
+            aviso.arguments = ["window-minimize", raiz.siempre ? "Minimizadas a la vista"
+                                                                : "Minimizadas escondidas · 2 dedos desde el borde izquierdo"]
+            aviso.call()
+            zonaMax.arguments = [raiz.siempre ? "Tinta maximizar: respetar la columna" : "Tinta maximizar: todo el ancho"]
+            zonaMax.call()
+        }
+    }
+    // Las maximizadas (tinta-maximizar) solo dejan el hueco de la columna cuando está activada
+    DBusCall { id: zonaMax; service: "org.kde.kglobalaccel"; path: "/component/kwin"; dbusInterface: "org.kde.kglobalaccel.Component"; method: "invokeShortcut" }
+    DBusCall { id: aviso; service: "org.kde.plasmashell"; path: "/org/kde/osdService"; dbusInterface: "org.kde.osdService"; method: "showText" }
+    // Sin tecla: los invoca bin/tinta-gesto (2 dedos desde el borde izquierdo del touchpad hacia dentro / hacia la
+    // izquierda). KWin solo reconoce gestos de 3 o más dedos; los de 2 son desplazamiento.
+    ShortcutHandler {
+        name: "Tinta minimizadas: mostrar (gesto)"
+        text: "Sacar la columna de minimizadas (gesto de 2 dedos)"
+        sequence: ""
+        onActivated: if (!raiz.siempre) raiz.gesto = true
+    }
+    ShortcutHandler {
+        name: "Tinta minimizadas: esconder (gesto)"
+        text: "Esconder la columna de minimizadas (gesto de 2 dedos)"
+        sequence: ""
+        onActivated: raiz.gesto = false
+    }
     property rect area: Workspace.clientArea(KWin.MaximizeArea, Workspace.activeScreen, Workspace.currentDesktop)
 
     ListModel { id: modelo }      // { uid }
@@ -111,15 +147,21 @@ Item {
         w.keepAbove = true; w.skipTaskbar = true; w.skipSwitcher = true; w.skipPager = true
         return true
     }
-    // El panel de avisos (org.tinta.avisos) se titula «tinta-avisos · abierto» mientras está abierto.
+    // El panel de avisos (org.tinta.avisos) se titula «tinta-avisos · abierto» mientras está abierto; la ventana del
+    // Anillo (org.tinta.anillo, menú de inicio) se titula «tinta-anillo · abierto» y solo existe mientras se ve.
+    function esPanelTinta(w) { return w.caption.indexOf("tinta-avisos") === 0 || w.caption.indexOf("tinta-anillo") === 0 }
+    // Se mira cualquier panel abierto, no solo el último que cambió: el de avisos se renueva a veces (p. ej. al
+    // asomar el Riel) y no debe destapar la columna mientras el Anillo sigue abierto.
+    function mirarAvisos() {
+        var pila = Workspace.windows, abierto = false
+        for (var i = 0; i < pila.length && !abierto; i++)
+            if (!pila[i].deleted && esPanelTinta(pila[i]) && pila[i].caption.indexOf("abierto") > 0) abierto = true
+        avisos = abierto
+        if (avisos) asomado = false
+    }
     function vigilarAvisos(w) {
-        function mirar() {
-            if (w.caption.indexOf("tinta-avisos") !== 0) return
-            raiz.avisos = w.caption.indexOf("abierto") > 0
-            if (raiz.avisos) raiz.asomado = false
-        }
-        w.captionChanged.connect(mirar)
-        mirar()
+        w.captionChanged.connect(function () { if (raiz.esPanelTinta(w)) raiz.mirarAvisos() })
+        if (esPanelTinta(w)) mirarAvisos()
     }
     function vigilar(w) {
         vigilarAvisos(w)
@@ -138,7 +180,7 @@ Item {
         target: Workspace
         function onWindowAdded(w) { raiz.vigilar(w); Qt.callLater(raiz.refrescar) }
         function onWindowRemoved(w) {
-            if (w.caption.indexOf("tinta-avisos") === 0) raiz.avisos = false
+            if (raiz.esPanelTinta(w)) Qt.callLater(raiz.mirarAvisos)
             Qt.callLater(raiz.refrescar)
         }
         function onCurrentDesktopChanged() { raiz.refrescar() }
@@ -149,12 +191,14 @@ Item {
     // El borde izquierdo solo importa con la columna apartada: así no se ejecuta JS en cada movimiento del ratón.
     Connections {
         target: Workspace
-        enabled: raiz.ocupado || raiz.asomado
+        enabled: raiz.siempre && (raiz.ocupado || raiz.asomado)
         function onCursorPosChanged() {
             var p = Workspace.cursorPos
             var f = raiz.franja
             if (!f) return
-            if (p.x <= raiz.area.x + 1 && p.y >= f.y && p.y <= f.y + f.height) {
+            // Asoma al tocar el borde izquierdo de la pantalla (por fuera del Riel, que flota separado del borde)
+            var borde = Workspace.activeScreen ? Workspace.activeScreen.geometry.x : raiz.area.x
+            if (p.x <= borde + 1 && p.y >= f.y && p.y <= f.y + f.height) {
                 retirar.stop(); raiz.asomado = true
             } else if (raiz.asomado) {
                 if (p.x > raiz.area.x + f.width + 24) { if (!retirar.running) retirar.start() }
@@ -343,6 +387,7 @@ Item {
                 if (!w) return
                 if (ev.button === Qt.MiddleButton) { w.closeWindow(); return }
                 w.minimized = false
+                raiz.gesto = false
                 Workspace.activeWindow = w
             }
         }

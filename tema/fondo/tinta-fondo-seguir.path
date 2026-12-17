@@ -1,0 +1,8 @@
+[Unit]
+Description=Vigilar el fondo de Plasma (copias del cristal de los widgets)
+
+[Path]
+PathChanged=%h/.config/plasma-org.kde.plasma.desktop-appletsrc
+
+[Install]
+WantedBy=default.target

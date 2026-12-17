@@ -1,0 +1,16 @@
+#!/bin/bash
+# Sigue al fondo de Plasma: si se cambió por otro camino (ajustes del escritorio, Dolphin…), rehace las copias
+# que usan los widgets de cristal (Cima, Riel…), la pantalla de bloqueo y el inicio de sesión; si no, se quedaban
+# con el fondo anterior. Lo lanza tinta-fondo-seguir.path cada vez que Plasma guarda su configuración.
+set -u
+ESTADO="${XDG_STATE_HOME:-$HOME/.local/state}/tinta-fondo-actual"
+JS='var d = desktops().filter(function (d) { return d.screen === 0 })[0] || desktops()[0];
+d.currentConfigGroup = ["Wallpaper", "org.kde.image", "General"]; print(d.wallpaperPlugin + "\n" + d.readConfig("Image"))'
+RESP=$(qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "$JS" 2>/dev/null) || exit 0
+PLUGIN=$(sed -n 1p <<<"$RESP"); URL=$(sed -n 2p <<<"$RESP")
+[ "$PLUGIN" = org.kde.image ] || exit 0
+RUTA=${URL#file://}
+RUTA=$(printf '%b' "${RUTA//%/\\x}")        # %20 → espacio, etc.
+[ -f "$RUTA" ] || exit 0
+[ "$RUTA" = "$(cat "$ESTADO" 2>/dev/null)" ] && exit 0
+tinta-fondo-rotar --sin-escritorio "$RUTA"

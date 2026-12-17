@@ -16,50 +16,79 @@ Item {
     readonly property int minuto: ahora.getMinutes()
     readonly property string dia: R.fechaReloj(ahora)
     onHoraChanged: { anillo.requestPaint(); horas.requestPaint(); minutos.requestPaint() }   // minutos: su x depende de las horas
-    onMinutoChanged: { punto.requestPaint(); minutos.requestPaint() }
+    onMinutoChanged: { punto.requestPaint(); progreso.requestPaint(); minutos.requestPaint() }
     onDiaChanged: fecha.requestPaint()
     onWidthChanged: repintar(); onHeightChanged: repintar()
-    function repintar() { anillo.requestPaint(); punto.requestPaint(); horas.requestPaint(); minutos.requestPaint(); fecha.requestPaint() }
+    function repintar() { anillo.requestPaint(); progreso.requestPaint(); punto.requestPaint(); horas.requestPaint(); minutos.requestPaint(); fecha.requestPaint() }
 
-    // Medidas sacadas de la maqueta aprobada (todo proporcional a la altura)
+    // Semicírculo que sale del borde derecho de la pantalla: esta esfera mide lo que el alto de la pantalla y su borde
+    // derecho es el de la pantalla (ver main.qml), así que el centro está en (width, h/2). Proporciones de la maqueta.
     readonly property real h: height
-    readonly property real diametro: 0.8178 * h
-    readonly property real radioAnillo: 0.46 * diametro
+    readonly property var med: R.medidas(width, h)
+    readonly property real diametro: med.diametro
+    readonly property real radioAnillo: med.radio
     readonly property real u: diametro / 100
-    readonly property real cx: width - 0.0533 * h
-    readonly property real cy: h / 2
-    readonly property real xTexto: width + 0.3556 * h - diametro + 0.0711 * h
-    readonly property int tam: Math.round(0.1333 * h)
+    readonly property real cx: med.cx
+    readonly property real cy: med.cy
+    readonly property real xTexto: cx - 0.33 * h          // la hora cabe entera antes del borde
+    readonly property int tam: Math.round(0.112 * h)
     readonly property real base: cy + tam * 0.33
     readonly property string hh: ("0" + hora).slice(-2)
     readonly property string mm: ("0" + minuto).slice(-2)
     readonly property string fuenteHora: "600 " + tam + "px '" + T.reloj + "'"
-    function punto12(r, fr) { var a = -Math.PI / 2 - Math.PI * fr; return Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a)) }
+    function punto12(r, fr) { var a = R.angulo(fr); return Qt.point(cx + r * Math.cos(a), cy + r * Math.sin(a)) }
     readonly property point posPunto: punto12(radioAnillo, R.posicion(hora, minuto))
     // Sombra suave de los textos, para leerse sobre cualquier fondo
     function sombra(c) { c.shadowBlur = 0.03 * h; c.shadowColor = Qt.rgba(0, 0, 0, 0.6); c.shadowOffsetY = 0.005 * h }
 
-    // ---------- Anillo: pista y 12 marcas, una por hora (las pasadas, en naranja con brillo) ----------
+    // ---------- Anillo: pista, cuartos de hora y 12 horas (se repinta cada hora) ----------
     Canvas {
         id: anillo
         anchors.fill: parent
         renderStrategy: Canvas.Cooperative
         onPaint: {
-            var c = getContext("2d"), u = esfera.u, f = R.fraccion12(esfera.hora, 0)
+            var c = getContext("2d"), u = esfera.u, r = esfera.radioAnillo
+            var crema = function (a) { return Qt.rgba(243 / 255, 239 / 255, 233 / 255, a) }
             c.reset()
-            c.lineWidth = 0.4 * u; c.strokeStyle = Qt.rgba(243 / 255, 239 / 255, 233 / 255, 0.2)
-            c.beginPath(); c.arc(esfera.cx, esfera.cy, esfera.radioAnillo, 0, 2 * Math.PI); c.stroke()
-            // repartidas de arriba (las 12) abajo (las 11) sin hueco: más largas cada 3 h
+            // pista: fina y tenue, de punta a punta del semicírculo
+            c.lineWidth = 0.35 * u; c.strokeStyle = crema(0.18)
+            c.beginPath(); c.arc(esfera.cx, esfera.cy, r, R.angulo(1), R.angulo(0)); c.stroke()
+            // cuartos de hora: puntitos por dentro
+            c.fillStyle = crema(0.28)
+            for (var q = 0; q <= 44; q++) {
+                if (q % 4 === 0) continue
+                var pq = esfera.punto12(r - 1.6 * u, q / 44)
+                c.beginPath(); c.arc(pq.x, pq.y, 0.22 * u, 0, 2 * Math.PI); c.fill()
+            }
+            // horas: rayitas finas hacia dentro, más largas cada 3 h; las pasadas, crema más viva
             c.lineCap = "round"
+            var f = R.fraccion12(esfera.hora, 0)
             for (var i = 0; i < 12; i++) {
-                var larga = i % 3 === 0, on = R.encendida(i, f)
-                var p1 = esfera.punto12(esfera.radioAnillo, R.posMarca(i))
-                var p2 = esfera.punto12(esfera.radioAnillo - (larga ? 2.6 : 1.5) * u, R.posMarca(i))
-                c.lineWidth = (larga ? 0.6 : 0.4) * u
-                c.strokeStyle = on ? T.acento : Qt.rgba(243 / 255, 239 / 255, 233 / 255, 0.6)
-                c.shadowBlur = on ? 1.2 * u : 0; c.shadowColor = T.acento
+                var larga = i % 3 === 0
+                var p1 = esfera.punto12(r - 1.1 * u, R.posMarca(i))
+                var p2 = esfera.punto12(r - (larga ? 4.2 : 2.6) * u, R.posMarca(i))
+                c.lineWidth = (larga ? 0.55 : 0.35) * u
+                c.strokeStyle = crema(R.encendida(i, f) ? 0.9 : 0.45)
                 c.beginPath(); c.moveTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.stroke()
             }
+        }
+    }
+
+    // ---------- Lo que va de vuelta: arco naranja con brillo de las 12 a la hora actual (cada minuto) ----------
+    Canvas {
+        id: progreso
+        anchors.fill: parent
+        renderStrategy: Canvas.Cooperative
+        onPaint: {
+            var c = getContext("2d"), u = esfera.u, r = esfera.radioAnillo
+            var a0 = R.angulo(0), a1 = R.angulo(R.posicion(esfera.hora, esfera.minuto))
+            c.reset()
+            if (a1 >= a0) return
+            c.lineCap = "round"
+            c.lineWidth = 2.2 * u; c.strokeStyle = Qt.rgba(226 / 255, 88 / 255, 44 / 255, 0.22)   // brillo sin sombras (baratas)
+            c.beginPath(); c.arc(esfera.cx, esfera.cy, r, a1, a0); c.stroke()
+            c.lineWidth = 0.55 * u; c.strokeStyle = T.acento
+            c.beginPath(); c.arc(esfera.cx, esfera.cy, r, a1, a0); c.stroke()
         }
     }
 

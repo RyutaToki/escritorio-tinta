@@ -1,4 +1,5 @@
-// Dock de Tinta: lanzadores fijados y ventanas abiertas (modelo de tareas de KDE), agrupadas por aplicación.
+// Dock de Tinta: lanzadores fijados y ventanas abiertas (modelo de tareas de KDE), agrupadas por aplicación. Sirve en
+// panel horizontal y en vertical (el Riel, a la izquierda).
 // Mientras una app arranca, una estela naranja recorre el dibujo de su icono (la carpeta, el globo…) en vez del
 // círculo de carga de Plasma. Publica la posición de cada icono para que KWin minimice hacia él (lámpara mágica).
 import QtQuick
@@ -75,14 +76,20 @@ PlasmoidItem {
         onLauncherListChanged: if (Plasmoid.configuration.launchers.join() !== launcherList.join()) Plasmoid.configuration.launchers = launcherList
     }
 
-    readonly property real lado: Math.max(24, Math.min(root.height, 64) - 10)   // tamaño de cada icono
-    Layout.minimumWidth: fila.implicitWidth; Layout.preferredWidth: fila.implicitWidth; Layout.maximumWidth: fila.implicitWidth
-    Layout.fillHeight: true
+    // En el Riel (panel vertical a la izquierda) los iconos van en columna y el punto al lado del borde de la pantalla.
+    readonly property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
+    readonly property real lado: vertical ? 42 : Math.max(24, Math.min(root.height, 64) - 10)   // tamaño de cada icono (42 en el Riel)
+    Layout.minimumWidth: vertical ? -1 : fila.implicitWidth; Layout.preferredWidth: vertical ? -1 : fila.implicitWidth
+    Layout.maximumWidth: vertical ? -1 : fila.implicitWidth
+    Layout.minimumHeight: vertical ? fila.implicitHeight : -1; Layout.preferredHeight: vertical ? fila.implicitHeight : -1
+    Layout.maximumHeight: vertical ? fila.implicitHeight : -1
+    Layout.fillHeight: !vertical; Layout.fillWidth: vertical
 
-    Row {
+    Grid {
         id: fila
         anchors.centerIn: parent
-        spacing: 4
+        columns: root.vertical ? 1 : -1; rows: root.vertical ? -1 : 1
+        spacing: root.vertical ? 8 : 4
         Repeater {
             model: tareas
             delegate: Item {
@@ -94,7 +101,15 @@ PlasmoidItem {
                 readonly property var indice: tareas.makeModelIndex(index)
                 // Los avisos de arranque no ocupan sitio: solo encienden la estela del icono de su app.
                 visible: !arranque || solo
-                width: visible ? root.lado + 6 : 0; height: root.height
+                width: root.vertical ? root.width : visible ? root.lado + 6 : 0
+                height: root.vertical ? (visible ? root.lado : 0) : root.height
+                // Riel: la app activa va en baldosa naranja, como la opción elegida de la maqueta
+                Rectangle {
+                    visible: root.vertical
+                    anchors.centerIn: parent; width: root.lado; height: root.lado; radius: 12
+                    color: T.acento; opacity: tarea.model.IsActive ? 1 : 0
+                    Behavior on opacity { NumberAnimation { duration: 200 } }
+                }
 
                 Component.onCompleted: { if (arranque) root.empezar(appId); else { root.anotar(appId, 1); if (model.IsWindow) root.terminar(appId) } publicar() }
                 Component.onDestruction: if (arranque) root.terminar(appId); else root.anotar(appId, -1)
@@ -110,12 +125,13 @@ PlasmoidItem {
                     var g = tarea.mapToGlobal(0, 0)
                     tareas.requestPublishDelegateGeometry(indice, Qt.rect(g.x, g.y, width, height), tarea)
                 }
-                onXChanged: Qt.callLater(publicar)
+                onXChanged: Qt.callLater(publicar); onYChanged: Qt.callLater(publicar)
                 Timer { interval: 3000; running: true; repeat: true; onTriggered: tarea.publicar() }
 
                 Kirigami.Icon {
                     id: icono
-                    anchors.centerIn: parent; anchors.verticalCenterOffset: -2
+                    anchors.centerIn: parent
+                    anchors.verticalCenterOffset: root.vertical ? 0 : -2
                     width: root.lado; height: root.lado
                     source: tarea.model.decoration
                     active: zona.containsMouse
@@ -128,13 +144,16 @@ PlasmoidItem {
                         activa: (!tarea.arranque || tarea.solo) && (root.normal(tarea.appId) in root.cargando)
                     }
                 }
-                // Punto: abierta (crema) / activa (naranja)
+                // Punto: abierta (crema) / activa (naranja). Abajo en el dock horizontal, a la izquierda en el Riel.
                 Rectangle {
-                    anchors.horizontalCenter: parent.horizontalCenter; anchors.bottom: parent.bottom; anchors.bottomMargin: 1
-                    width: tarea.model.IsActive ? 10 : 4; height: 4; radius: 2
+                    readonly property real largo: tarea.model.IsActive ? 10 : 4
+                    x: root.vertical ? (parent.width - root.lado) / 2 - 7 : (parent.width - width) / 2
+                    y: root.vertical ? (parent.height - height) / 2 : parent.height - height - 1
+                    width: root.vertical ? 4 : largo; height: root.vertical ? largo : 4; radius: 2
                     color: tarea.model.IsActive ? T.acento : T.texto
                     opacity: tarea.model.IsWindow && !tarea.model.IsLauncher ? (tarea.model.IsActive ? 1 : 0.7) : 0
                     Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                     Behavior on opacity { NumberAnimation { duration: 200 } }
                 }
                 // Burbuja de Plasma (cristal del tema, por encima del dock) en vez del ToolTip negro de Qt

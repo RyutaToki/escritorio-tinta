@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const src = readFileSync(new URL("../plasmoides/org.tinta.reloj/contents/ui/Reloj.js", import.meta.url), "utf8")
   .replace(/^\.pragma library.*$/m, "");
-const R = new Function(src + "\nreturn { fraccion12, encendida, fechaReloj, posicion, posMarca };")();
+const R = new Function(src + "\nreturn { fraccion12, encendida, fechaReloj, posicion, posMarca, angulo, medidas };")();
 
 test("fraccion12: 12 horas sin AM/PM", () => {
   assert.equal(R.fraccion12(0, 0), 0);
@@ -36,4 +36,17 @@ test("posicion: 12 marcas de arriba (12 h) abajo (11 h) sin hueco", () => {
   assert.ok(Math.abs(R.posicion(5, 30) - 5.5 / 11) < 1e-9);
   assert.equal(R.posicion(11, 0), 1);
   assert.equal(R.posicion(23, 59), 1);   // la última hora espera en la marca de abajo
+});
+
+test("semicírculo: centro en el borde derecho de la pantalla, a media altura", () => {
+  const m = R.medidas(1920, 1080);
+  assert.equal(m.cx, 1920); assert.equal(m.cy, 540);
+  assert.ok(Math.abs(m.radio - 0.46 * 0.8178 * 1080) < 1e-9);
+});
+
+test("angulo: medio círculo exacto, de arriba (12) a abajo por la izquierda", () => {
+  const g = (fr) => R.angulo(fr) * 180 / Math.PI;
+  assert.ok(Math.abs(g(0) - -90) < 1e-9);      // arriba, en el borde
+  assert.ok(Math.abs(g(0.5) - -180) < 1e-9);   // izquierda
+  assert.ok(Math.abs(g(1) - -270) < 1e-9);     // abajo, en el borde
 });
