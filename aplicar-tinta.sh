@@ -210,6 +210,8 @@ fi
 tema/apagado/instalar-apagado.sh
 # Fondo rotativo: cada hora el mismo fondo en escritorio, bloqueo, inicio de sesión y cristal de los widgets
 tema/fondo/instalar-fondo.sh
+# Aviso de volumen, brillo… en el anillo del reloj (lo carga plasmashell al reiniciarse, más abajo)
+tema/osd/instalar-osd.sh
 # Disposición
 DISP=$(cat tema/disposicion.js)
 # En el portátil la batería, la red y el volumen se quedan a la vista en el dock

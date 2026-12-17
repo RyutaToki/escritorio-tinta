@@ -48,6 +48,11 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   resto de noche (`tinta-fondo-momento`). El sol se calcula en el equipo, sin red, con las coordenadas de la zona
   horaria o las de `~/.config/tinta-fondo.conf` (`lat=…` y `lon=…`, oeste negativo). Cada 10 min
   `tinta-fondo-momento.timer` cambia el fondo si no es del momento; con el fondo fijo en Cima no toca nada.
+- **Aviso en el anillo** (`tema/osd/`): al cambiar el volumen, el brillo, el micro o la distribución de teclado no sale
+  la cajita de Plasma, sino el arco del reloj lateral llenándose en naranja hasta el valor, con el número en una píldora
+  bajo la fecha, encima de las ventanas y sin capturar clics. Es un módulo `org.kde.plasma.workspace.osd` propio que
+  solo ve plasmashell (`QML_IMPORT_PATH` en `~/.config/systemd/user/plasma-plasmashell.service.d/tinta-osd.conf`);
+  borrando ese archivo vuelve el aviso de Plasma.
 - **Disposición** (`tema/disposicion.js`): Cima arriba, avisos y reloj en el borde derecho, el Riel (dock vertical) en el
   borde izquierdo, con la columna de minimizadas pegada a él, y copia del Riel oculta en el otro monitor.
 
