@@ -57,7 +57,8 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   y en el centro (12 horas por vuelta, arco naranja hasta ahora, marcas encendidas), con la hora y la fecha dentro y un
   velo de tinta para leerse sobre fondos claros; al pedir la contraseña, el anillo la enmarca. El instalador copia el
   bloqueo de la versión de Plasma instalada y solo cambia el reloj (`adaptar-bloqueo.py`), en un paquete de shell
-  `org.tinta.desktop` que solo lleva el bloqueo; KWin lo usa por `PLASMA_DEFAULT_SHELL` (drop-in
+  `org.tinta.desktop` que solo lleva el bloqueo (el servicio `tinta-bloqueo-al-dia` lo rehace al iniciar sesión si
+  una actualización cambia el de Plasma); KWin lo usa por `PLASMA_DEFAULT_SHELL` (drop-in
   `plasma-kwin_wayland.service.d/tinta-bloqueo.conf`, desde el siguiente inicio de sesión). Probarlo sin bloquear:
   `/usr/lib/kscreenlocker_greet --testing --shell org.tinta.desktop`.
 - **Alt+Tab en abanico** (`tema/abanico/`, selector de KWin `org.tinta.abanico`): un velo de tinta, el anillo del reloj
@@ -140,7 +141,8 @@ Tema de Plymouth `tinta`: sobre negro tinta cae una gota naranja que, al llegar 
 y se queda como el anillo del reloj; sus 48 puntitos se encienden en naranja según avanza el arranque. Si el disco
 pide contraseña, se escribe dentro del anillo. `construir-arranque.py` dibuja las imágenes (PIL) e
 `instalar-arranque.sh` lo instala, lo pone por defecto y regenera el initramfs, guardando antes copia de las imágenes
-de `/boot` en `/boot/respaldo-tinta/` (con el nombre del tema anterior). Volver: `sudo plymouth-set-default-theme -R cachyos`.
+de `/boot` en `/var/lib/tinta/respaldo-arranque/` (con el nombre del tema anterior en `tema`). Volver:
+`sudo plymouth-set-default-theme -R "$(sudo cat /var/lib/tinta/respaldo-arranque/tema)"`.
 
 ### Bienvenida al entrar (`tema/kwin/tinta-bienvenida/`)
 Lo contrario de la despedida: al iniciar sesión, el fondo de pantalla (con el reloj y los demás widgets del escritorio)

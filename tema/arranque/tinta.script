@@ -121,6 +121,10 @@ centrar(campo.sprite, campo.im, CX, CY, 20);
 campo.sprite.SetOpacity(0);
 pregunta.sprite = Sprite();
 pregunta.sprite.SetOpacity(0);
+# los puntos de lo tecleado: global, o serían locales de la función y se borrarían al salir de ella
+global.bala[0].sprite = Sprite(punto_on);
+centrar(global.bala[0].sprite, punto_on, CX - 120 * E, CY, 21);
+global.bala[0].sprite.SetOpacity(0);
 
 fun contrasena_callback (texto, n)
   {
@@ -132,12 +136,12 @@ fun contrasena_callback (texto, n)
     pregunta.sprite.SetOpacity(1);
     for (i = 0; i < 32; i++)
       {
-        if (!bala[i].sprite)
+        if (!global.bala[i].sprite)
           {
-            bala[i].sprite = Sprite(punto_on);
-            centrar(bala[i].sprite, punto_on, CX - 120 * E + i * 16 * E, CY, 21);
+            global.bala[i].sprite = Sprite(punto_on);
+            centrar(global.bala[i].sprite, punto_on, CX - 120 * E + i * 16 * E, CY, 21);
           }
-        if (i < n && i < 15) bala[i].sprite.SetOpacity(1); else bala[i].sprite.SetOpacity(0);
+        if (i < n && i < 15) global.bala[i].sprite.SetOpacity(1); else global.bala[i].sprite.SetOpacity(0);
       }
   }
 Plymouth.SetDisplayPasswordFunction(contrasena_callback);
@@ -146,7 +150,7 @@ fun normal_callback ()
   {
     campo.sprite.SetOpacity(0);
     pregunta.sprite.SetOpacity(0);
-    for (i = 0; bala[i].sprite; i++) bala[i].sprite.SetOpacity(0);
+    for (i = 0; global.bala[i].sprite; i++) global.bala[i].sprite.SetOpacity(0);
   }
 Plymouth.SetDisplayNormalFunction(normal_callback);
 
