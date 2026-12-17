@@ -1,7 +1,7 @@
 .pragma library
-// Lógica pura del aviso de Tinta en el anillo (sin Qt): se prueba con Node en tests/osd.test.mjs.
+// Lógica pura del aviso de Tinta (sin Qt): se prueba con Node en tests/osd.test.mjs.
 
-// Cuánto se llena el arco (0…1); con sobreamplificación (valor > máximo) llega al final
+// Cuánto se llena la barra (0…1); con sobreamplificación (valor > máximo) llega al final
 function fraccion(valor, maximo) {
     var v = Number(valor), m = Number(maximo)
     if (!(m > 0) || !(v > 0)) return 0
@@ -23,9 +23,11 @@ function texto(valor, conValor, adicional) {
     return valor !== undefined && valor !== null && String(valor) !== "" ? String(valor) : String(adicional || "")
 }
 
-// El mismo semicírculo que org.tinta.reloj (Reloj.js): centro en el borde derecho, a media altura
-function medidas(ancho, alto) {
-    var diametro = 0.8178 * alto
-    return { cx: ancho, cy: alto / 2, radio: 0.46 * diametro, diametro: diametro }
+// Dónde va la cápsula (ancho × alto) en una pantalla: bajo el tiempo del reloj lateral, centrada con su hora
+// (a 0,18 del alto desde el borde derecho) y sin salirse de la pantalla.
+function sitio(pantallaAncho, pantallaAlto, ancho, alto) {
+    var x = pantallaAncho - 0.18 * pantallaAlto - ancho / 2
+    x = Math.max(16, Math.min(x, pantallaAncho - ancho - 16))
+    var y = Math.min(0.7 * pantallaAlto, pantallaAlto - alto - 16)
+    return { x: Math.round(x), y: Math.round(y) }
 }
-function angulo(fr) { return -Math.PI / 2 - fr * Math.PI }

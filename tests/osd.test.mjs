@@ -5,8 +5,7 @@ import { readFileSync } from "node:fs";
 
 const cargar = (ruta, nombres) => new Function(readFileSync(new URL(ruta, import.meta.url), "utf8")
   .replace(/^\.pragma library.*$/m, "") + `\nreturn { ${nombres} };`)();
-const O = cargar("../tema/osd/org/kde/plasma/workspace/osd/Osd.js", "fraccion, etiqueta, texto, medidas, angulo");
-const R = cargar("../plasmoides/org.tinta.reloj/contents/ui/Reloj.js", "medidas, angulo");
+const O = cargar("../tema/osd/org/kde/plasma/workspace/osd/Osd.js", "fraccion, etiqueta, texto, sitio");
 
 test("fraccion: valor entre 0 y 1, con sobreamplificación recortada", () => {
   assert.equal(O.fraccion(40, 100), 0.4);
@@ -41,10 +40,12 @@ test("texto: número redondeado con valor; si no, el texto de Plasma", () => {
   assert.equal(O.texto(undefined, true, ""), "0");
 });
 
-test("medidas y ángulo: el mismo anillo que el reloj lateral", () => {
-  for (const alto of [1080, 1440, 768]) {
-    const ancho = Math.ceil(0.42 * alto);
-    assert.deepEqual(O.medidas(ancho, alto), R.medidas(ancho, alto));
+test("sitio: bajo el tiempo del reloj, centrada con su hora y dentro de la pantalla", () => {
+  assert.deepEqual(O.sitio(1920, 1080, 278, 74), { x: 1587, y: 756 });
+  for (const [w, h] of [[1920, 1080], [2560, 1440], [1366, 768], [1080, 1920]]) {
+    const p = O.sitio(w, h, 300, 80);
+    assert.ok(p.x >= 16 && p.x + 300 <= w - 16, `x dentro en ${w}x${h}`);
+    assert.ok(p.y + 80 <= h - 16, `y dentro en ${w}x${h}`);
+    assert.ok(p.y >= 0.69 * h, `bajo el tiempo del reloj en ${w}x${h}`);
   }
-  for (const fr of [0, 0.25, 0.5, 1]) assert.equal(O.angulo(fr), R.angulo(fr));
 });

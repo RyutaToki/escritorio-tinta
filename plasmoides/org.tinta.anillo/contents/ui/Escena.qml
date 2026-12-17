@@ -116,9 +116,9 @@ Item {
             fillGradient: RadialGradient {
                 centerX: escena.m.cx; centerY: escena.m.cy; focalX: escena.m.cx; focalY: escena.m.cy
                 centerRadius: 760 * escena.s; focalRadius: 0
-                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.15) }
-                GradientStop { position: 0.75; color: Qt.rgba(0, 0, 0, 0.72) }
-                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.72) }
+                GradientStop { position: 0; color: Qt.rgba(0, 0, 0, 0.05) }
+                GradientStop { position: 0.75; color: Qt.rgba(0, 0, 0, 0.42) }
+                GradientStop { position: 1; color: Qt.rgba(0, 0, 0, 0.42) }
             }
             startX: 0; startY: 0
             PathLine { x: escena.width; y: 0 }
@@ -127,11 +127,13 @@ Item {
             PathLine { x: 0; y: 0 }
         }
     }
-    // Dentro del anillo, cristal oscuro: tapa la hora del reloj de debajo para que se lea el nombre de la app
+    // Dentro del anillo, cristal: KWin ya desenfoca lo que hay detrás de la ventana (la hora del reloj de debajo no se
+    // lee), y encima va el tinte de cristal de Tinta con su borde, como los desplegables y el panel de avisos.
     Rectangle {
         x: escena.m.cx - escena.m.radio; y: escena.m.cy - escena.m.radio
         width: 2 * escena.m.radio; height: width; radius: width / 2
-        color: Qt.rgba(10 / 255, 9 / 255, 11 / 255, 0.86)
+        color: T.cristal
+        border.width: 1; border.color: T.borde
         opacity: escena.abierto ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200 } }
     }
