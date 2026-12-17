@@ -1,6 +1,8 @@
 # Arranque de Tinta (Plymouth): sobre negro tinta cae una gota naranja; al llegar al centro abre una onda que se
 # calma y se queda como el anillo del reloj (el de la pantalla de bloqueo), y sus 48 puntitos se van encendiendo en
 # naranja según avanza el arranque. Si hace falta contraseña (disco cifrado), se pide dentro del anillo.
+# Al apagar o reiniciar no se dibuja nada: la despedida en polvo de Plasma ya acaba en negro tinta y aquí sigue igual
+# (una gota formando el reloj mientras el equipo se apaga no tendría sentido).
 # Las imágenes las dibuja construir-arranque.py a 1080 px de alto; aquí se escalan a la pantalla.
 
 Window.SetBackgroundTopColor(0.055, 0.051, 0.063);      # #0e0d10
@@ -16,6 +18,8 @@ CY = Y0 + H / 2;
 RADIO = 0.31 * 1080 * E;
 ONDAS = 24;
 PUNTOS = 48;
+MODO = Plymouth.GetMode();
+ARRANQUE = (MODO == "boot" || MODO == "resume");
 
 fun escalada(nombre)
   {
@@ -70,6 +74,7 @@ progreso = 0;
 
 fun refresh_callback ()
   {
+    if (!ARRANQUE) return;
     global.t++;
     if (t <= CAIDA)
       {

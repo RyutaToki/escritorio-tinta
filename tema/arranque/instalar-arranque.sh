@@ -10,6 +10,23 @@ command -v plymouth-set-default-theme >/dev/null || { echo "AVISO: Plymouth no e
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 python3 -I construir-arranque.py "$TMP"
 cp tinta.plymouth tinta.script "$TMP/"
+
+# Sin consola entre la gota y el escritorio: Plymouth se cierra antes de que arranque el inicio de sesión, y sin esto se
+# ve la consola de texto un momento. Con --retain-splash la última imagen (el anillo) se queda hasta que entra Plasma.
+QUIT=/etc/systemd/system/plymouth-quit.service.d/tinta.conf
+printf '[Service]\nExecStart=\nExecStart=-/usr/bin/plymouth quit --retain-splash\n' > "$TMP/quit.conf"
+if ! cmp -s "$TMP/quit.conf" "$QUIT" 2>/dev/null; then
+  sudo install -D -m644 "$TMP/quit.conf" "$QUIT" && sudo systemctl daemon-reload
+fi
+rm "$TMP/quit.conf"
+# Y que el kernel y systemd no escriban mensajes encima («quiet»), si se arranca con GRUB
+if [ -f /etc/default/grub ] && command -v grub-mkconfig >/dev/null &&
+   ! grep -Eq "^GRUB_CMDLINE_LINUX_DEFAULT=.*\bquiet\b" /etc/default/grub; then
+  sudo cp -n /etc/default/grub /etc/default/grub.antes-tinta
+  sudo sed -i -E "s/^(GRUB_CMDLINE_LINUX_DEFAULT=['\"])/\1quiet /" /etc/default/grub
+  sudo grub-mkconfig -o /boot/grub/grub.cfg
+fi
+
 if [ "$(plymouth-set-default-theme)" = tinta ] && diff -rq "$TMP" /usr/share/plymouth/themes/tinta >/dev/null 2>&1; then
   echo "Arranque de Tinta ya instalado y sin cambios."; exit 0
 fi
