@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Id": "org.tinta.abanico",
+        "Name": "Abanico (Tinta)",
+        "Description": "Las ventanas a lo largo del anillo del reloj, la elegida a las 9 y en grande a la izquierda",
+        "License": "GPL-2.0-or-later"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -60,6 +60,10 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   `org.tinta.desktop` que solo lleva el bloqueo; KWin lo usa por `PLASMA_DEFAULT_SHELL` (drop-in
   `plasma-kwin_wayland.service.d/tinta-bloqueo.conf`, desde el siguiente inicio de sesión). Probarlo sin bloquear:
   `/usr/lib/kscreenlocker_greet --testing --shell org.tinta.desktop`.
+- **Alt+Tab en abanico** (`tema/abanico/`, selector de KWin `org.tinta.abanico`): un velo de tinta, el anillo del reloj
+  lateral y las ventanas a lo largo de él como las apps del Anillo; la elegida queda a las 9 con aro naranja, su nombre
+  dentro del anillo y su vista en directo, grande, a la izquierda. Cada Tab gira el abanico; también se elige con clic.
+  KWin guarda en caché el selector: los cambios se ven tras reiniciar la sesión.
 - **Disposición** (`tema/disposicion.js`): Cima arriba, avisos y reloj en el borde derecho, el Riel (dock vertical) en el
   borde izquierdo, con la columna de minimizadas pegada a él, y copia del Riel oculta en el otro monitor.
 
