@@ -25,9 +25,13 @@ PlasmoidItem {
         // (Plasma a veces la deja algo separada del borde): así el semicírculo siempre sale del lateral.
         property point origen: Qt.point(0, 0)            // esquina de la caja en la pantalla
         function situar() { var p = caja.mapToItem(null, 0, 0); if (p.x !== origen.x || p.y !== origen.y) origen = p }
-        Component.onCompleted: situar()
+        // Plasma mueve la caja cuando cambia el hueco libre de la pantalla (p. ej. el Anillo saca y esconde el Riel):
+        // se recoloca en el acto siguiendo a todos sus contenedores, no al siguiente tic del temporizador.
+        function vigilar() { for (var it = caja.parent; it; it = it.parent) { it.xChanged.connect(situar); it.yChanged.connect(situar) } }
+        Component.onCompleted: { situar(); vigilar() }
+        onParentChanged: { situar(); vigilar() }
         onWidthChanged: situar(); onHeightChanged: situar()
-        Timer { interval: 3000; running: true; repeat: true; onTriggered: caja.situar() }   // por si se mueve
+        Timer { interval: 3000; running: true; repeat: true; onTriggered: caja.situar() }   // por si acaso
         // La esfera va en capas que solo se repintan cuando cambia lo suyo (ver Esfera.qml)
         Esfera {
             readonly property real pantallaAncho: caja.Window.width > 0 ? caja.Window.width : caja.origen.x + caja.width
