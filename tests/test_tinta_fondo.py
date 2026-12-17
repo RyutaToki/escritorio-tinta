@@ -61,7 +61,13 @@ class TintaFondo(unittest.TestCase):
         self.correr("poner", ruta)
         ll = self.llamadas()
         self.assertIn(f"tinta-fondo-rotar {ruta}", ll)
-        self.assertIn("systemctl --user disable --now tinta-fondo.timer", ll)
+        self.assertIn("systemctl --user disable --now tinta-fondo.timer tinta-fondo-momento.timer", ll)
+
+    def test_auto_enciende_y_apaga_los_dos(self):
+        self.correr("auto", "on")
+        self.assertIn("systemctl --user enable --now tinta-fondo.timer tinta-fondo-momento.timer", self.llamadas())
+        self.correr("auto", "off")
+        self.assertIn("systemctl --user disable --now tinta-fondo.timer tinta-fondo-momento.timer", self.llamadas())
 
     def test_azar_no_toca_timer(self):
         self.correr("azar")

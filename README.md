@@ -44,6 +44,10 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   Plasma. `tinta-fondo-rotar <archivo>` pone uno concreto; `tinta-fondo` (lo usa Cima) elige uno fijo, activa o para el
   cambio automático y cambia el intervalo de 30 en 30 min. Si el fondo se cambia fuera de Tinta (ajustes de Plasma,
   Dolphin…), `tinta-fondo-seguir.path` lo detecta y rehace las copias, para que el cristal no se quede con el anterior.
+  **De día y de noche**: entre la salida y la puesta del sol salen los fondos cuyo nombre empieza por `claro-`, y el
+  resto de noche (`tinta-fondo-momento`). El sol se calcula en el equipo, sin red, con las coordenadas de la zona
+  horaria o las de `~/.config/tinta-fondo.conf` (`lat=…` y `lon=…`, oeste negativo). Cada 10 min
+  `tinta-fondo-momento.timer` cambia el fondo si no es del momento; con el fondo fijo en Cima no toca nada.
 - **Disposición** (`tema/disposicion.js`): Cima arriba, avisos y reloj en el borde derecho, el Riel (dock vertical) en el
   borde izquierdo, con la columna de minimizadas pegada a él, y copia del Riel oculta en el otro monitor.
 

@@ -1,0 +1,10 @@
+[Unit]
+Description=Comprobar cada 10 min si el fondo es del día o la noche que toca
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=10min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target

@@ -1,25 +1,26 @@
 #!/bin/bash
 # Elige un fondo al azar de la carpeta y lo pone a la vez en escritorio, bloqueo e inicio de sesión.
-# Uso: tinta-fondo-rotar            → uno al azar distinto del actual
+# De día solo los «claro-…» y de noche el resto (lo decide tinta-fondo-momento, con la salida y puesta del sol).
+# Uso: tinta-fondo-rotar            → uno al azar del momento, distinto del actual
+#      tinta-fondo-rotar --si-toca  → solo si el actual no es del momento (tinta-fondo-momento.timer, cada 10 min)
 #      tinta-fondo-rotar <archivo>  → ese en concreto
 #      tinta-fondo-rotar --sin-escritorio <archivo> → Plasma ya lo tiene puesto (tinta-fondo-seguir): solo las copias
 set -euo pipefail
 ESCRITORIO=1
 [ "${1:-}" = --sin-escritorio ] && { ESCRITORIO=0; shift; }
+SI_TOCA=0
+[ "${1:-}" = --si-toca ] && { SI_TOCA=1; shift; }
 CARPETA="$HOME/Imágenes/Fondos de pantalla"
 ESTADO="$HOME/.local/state/tinta-fondo-actual"
 LOGIN=/var/lib/tinta-fondo/fondo.jpg
+MOMENTO="$(dirname "$(realpath "$0")")/tinta-fondo-momento"   # instalado al lado; systemd no trae ~/.local/bin en el PATH
 
 if [ $# -ge 1 ]; then
   NUEVO=$(realpath "$1")
 else
   ACTUAL=$(cat "$ESTADO" 2>/dev/null || true)
-  mapfile -t TODOS < <(find "$CARPETA" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) | sort)
-  [ ${#TODOS[@]} -eq 0 ] && { echo "No hay fondos en $CARPETA" >&2; exit 1; }
-  CANDIDATOS=()
-  for f in "${TODOS[@]}"; do [ "$f" != "$ACTUAL" ] && CANDIDATOS+=("$f"); done
-  [ ${#CANDIDATOS[@]} -eq 0 ] && CANDIDATOS=("${TODOS[@]}")
-  NUEVO=${CANDIDATOS[RANDOM % ${#CANDIDATOS[@]}]}
+  if [ "$SI_TOCA" = 1 ] && ! "$MOMENTO" toca "$ACTUAL" "$CARPETA"; then exit 0; fi
+  NUEVO=$("$MOMENTO" elegir "$CARPETA" "$ACTUAL") || exit 1
 fi
 
 # Inicio de sesión: el gestor no puede leer ~/, así que se copia (siempre como JPG) a /var/lib/tinta-fondo

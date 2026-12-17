@@ -3,7 +3,7 @@
 #   tinta-fondo estado              → {"actual", "fondos", "auto", "minutos"}
 #   tinta-fondo poner <archivo>     → lo pone (tinta-fondo-rotar) y deja el fondo fijo (cambio automático apagado)
 #   tinta-fondo azar                → uno al azar; no toca el cambio automático
-#   tinta-fondo auto on|off         → activa o para tinta-fondo.timer
+#   tinta-fondo auto on|off         → activa o para tinta-fondo.timer y tinta-fondo-momento.timer
 #   tinta-fondo intervalo <min>     → cada cuánto cambia (múltiplos de 30, de 30 a 1440)
 import json, os, re, subprocess, sys
 from pathlib import Path
@@ -14,6 +14,7 @@ CONFIG = Path(os.environ.get("XDG_CONFIG_HOME", CASA / ".config"))
 ESTADO = Path(os.environ.get("XDG_STATE_HOME", CASA / ".local" / "state")) / "tinta-fondo-actual"
 DROPIN = CONFIG / "systemd" / "user" / "tinta-fondo.timer.d" / "intervalo.conf"
 TIMER = "tinta-fondo.timer"
+MOMENTO = "tinta-fondo-momento.timer"   # cada 10 min: cambia el fondo si no es del día/noche que toca
 EXT = {".jpg", ".jpeg", ".png", ".webp"}
 
 
@@ -41,7 +42,7 @@ def estado():
 
 
 def auto(encender):
-    sistema("enable" if encender else "disable", "--now", TIMER)
+    sistema("enable" if encender else "disable", "--now", TIMER, MOMENTO)
 
 
 def intervalo(pedido):

@@ -1,0 +1,7 @@
+[Unit]
+Description=Cambiar el fondo si no es del día o la noche que toca
+After=plasma-plasmashell.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/tinta-fondo-rotar --si-toca

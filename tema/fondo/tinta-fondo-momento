@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Día o noche para el fondo rotativo de Tinta: de día, fondos «claro-…»; de noche, el resto.
+  tinta-fondo-momento                            → «dia» o «noche» (entre salida y puesta de sol)
+  tinta-fondo-momento elegir <carpeta> [actual]  → un fondo al azar del grupo que toca (distinto del actual)
+  tinta-fondo-momento toca [actual] [carpeta]    → código 0 si el actual no es del grupo que toca (hay que cambiar);
+                                                   con carpeta, 1 si en ella no hay ninguno de ese grupo (no serviría)
+El sol se calcula en local con las coordenadas de ~/.config/tinta-fondo.conf (lat=…, lon=…, oeste negativo) o,
+si no hay, las de la zona horaria del equipo (zone1970.tab); nada sale a la red."""
+import datetime as dt, math, os, random, re, subprocess, sys
+from pathlib import Path
+
+MADRID = (40.4, -3.68)
+TABLA = Path("/usr/share/zoneinfo/zone1970.tab")
+EXT = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def sol(fecha, lat, lon):
+    """Salida y puesta del sol (UTC) del día `fecha` según la ecuación del amanecer (NOAA / Meeus simplificado)."""
+    r = math.radians
+    n = fecha.toordinal() - dt.date(2000, 1, 1).toordinal() + 0.0008
+    j = n - lon / 360
+    m = (357.5291 + 0.98560028 * j) % 360
+    c = 1.9148 * math.sin(r(m)) + 0.02 * math.sin(r(2 * m)) + 0.0003 * math.sin(r(3 * m))
+    lam = (m + c + 180 + 102.9372) % 360
+    transito = 2451545.0 + j + 0.0053 * math.sin(r(m)) - 0.0069 * math.sin(r(2 * lam))
+    dec = math.asin(math.sin(r(lam)) * math.sin(r(23.4397)))
+    cos_w = (math.sin(r(-0.833)) - math.sin(r(lat)) * math.sin(dec)) / (math.cos(r(lat)) * math.cos(dec))
+    w = math.degrees(math.acos(max(-1.0, min(1.0, cos_w))))   # sol de medianoche / noche polar: día o noche entera
+    def fecha_juliana(jd):
+        return dt.datetime.fromtimestamp((jd - 2440587.5) * 86400, dt.timezone.utc)
+    return fecha_juliana(transito - w / 360), fecha_juliana(transito + w / 360)
+
+
+def zona():
+    try:
+        z = subprocess.run(["timedatectl", "show", "-p", "Timezone", "--value"],
+                           capture_output=True, text=True, timeout=5).stdout.strip()
+        if z: return z
+    except (OSError, subprocess.SubprocessError):
+        pass
+    destino = os.path.realpath("/etc/localtime")
+    return destino.split("zoneinfo/", 1)[1] if "zoneinfo/" in destino else ""
+
+
+def _iso6709(texto):
+    m = re.fullmatch(r"([+-]\d{4,6})([+-]\d{5,7})", texto)
+    if not m: return None
+    def grados(s, ancho):   # ±DD(D)MM[SS]
+        signo = -1 if s[0] == "-" else 1; s = s[1:]
+        g, resto = int(s[:ancho]), s[ancho:]
+        mi = int(resto[:2]); se = int(resto[2:4]) if len(resto) >= 4 else 0
+        return signo * (g + mi / 60 + se / 3600)
+    return grados(m.group(1), 2), grados(m.group(2), 3)
+
+
+def coordenadas():
+    conf = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "tinta-fondo.conf"
+    try:
+        valores = dict(l.split("=", 1) for l in conf.read_text().splitlines() if "=" in l)
+        lat, lon = float(valores["lat"].strip()), float(valores["lon"].strip())
+        if -90 <= lat <= 90 and -180 <= lon <= 180: return lat, lon
+    except (OSError, KeyError, ValueError):
+        pass
+    z = zona()
+    try:
+        for linea in TABLA.read_text().splitlines():
+            campos = linea.split("\t")
+            if len(campos) >= 3 and not linea.startswith("#") and campos[2] == z:
+                c = _iso6709(campos[1])
+                if c: return c
+    except OSError:
+        pass
+    return MADRID
+
+
+def momento(ahora):
+    lat, lon = coordenadas()
+    salida, puesta = sol(ahora.date(), lat, lon)
+    return "dia" if salida <= ahora < puesta else "noche"
+
+
+def grupo(ruta):
+    return "dia" if Path(ruta).name.lower().startswith("claro-") else "noche"
+
+
+def ahora():
+    texto = os.environ.get("TINTA_FONDO_AHORA")
+    return dt.datetime.fromisoformat(texto) if texto else dt.datetime.now().astimezone()
+
+
+def fondos(carpeta):
+    c = Path(carpeta)
+    return sorted(str(f) for f in c.iterdir() if f.is_file() and f.suffix.lower() in EXT) if c.is_dir() else []
+
+
+def elegir(carpeta, actual=""):
+    todos = fondos(carpeta)
+    if not todos: return None
+    toca = momento(ahora())
+    candidatos = [f for f in todos if grupo(f) == toca] or todos
+    return random.choice([f for f in candidatos if f != actual] or candidatos)
+
+
+def main(a):
+    if not a:
+        print(momento(ahora())); return 0
+    if a[0] == "elegir" and len(a) >= 2:
+        f = elegir(a[1], a[2] if len(a) > 2 else "")
+        if f is None:
+            print(f"No hay fondos en {a[1]}", file=sys.stderr); return 1
+        print(f); return 0
+    if a[0] == "toca":
+        actual = a[1] if len(a) > 1 else ""
+        toca = momento(ahora())
+        if actual and grupo(actual) == toca: return 1
+        if len(a) > 2 and actual and not any(grupo(f) == toca for f in fondos(a[2])): return 1
+        return 0
+    print(__doc__, file=sys.stderr); return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
