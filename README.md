@@ -135,6 +135,13 @@ después el dock, el fondo y el cursor, y la pantalla queda en negro.
 - `tinta-cursor-polvo`: capa transparente con una copia del cursor que también se deshace.
 - `instalar-apagado.sh` lo instala todo.
 
+### Arranque (`tema/arranque/`)
+Tema de Plymouth `tinta`: sobre negro tinta cae una gota naranja que, al llegar al centro, abre una onda que se calma
+y se queda como el anillo del reloj; sus 48 puntitos se encienden en naranja según avanza el arranque. Si el disco
+pide contraseña, se escribe dentro del anillo. `construir-arranque.py` dibuja las imágenes (PIL) e
+`instalar-arranque.sh` lo instala, lo pone por defecto y regenera el initramfs, guardando antes copia de las imágenes
+de `/boot` en `/boot/respaldo-tinta/` (con el nombre del tema anterior). Volver: `sudo plymouth-set-default-theme -R cachyos`.
+
 ### Bienvenida al entrar (`tema/kwin/tinta-bienvenida/`)
 Lo contrario de la despedida: al iniciar sesión, el fondo de pantalla (con el reloj y los demás widgets del escritorio)
 se forma desde el polvo —los granos vuelven con el viento y se asientan— y después el Riel. Es un efecto de KWin con

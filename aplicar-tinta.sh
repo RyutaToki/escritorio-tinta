@@ -218,6 +218,8 @@ tema/osd/instalar-osd.sh
 tema/bloqueo/instalar-bloqueo.sh
 # Alt+Tab en abanico, sobre el anillo del reloj
 tema/abanico/instalar-abanico.sh
+# Arranque (Plymouth): la gota de tinta que abre el anillo del reloj (regenera el initramfs)
+tema/arranque/instalar-arranque.sh
 # Disposición
 DISP=$(cat tema/disposicion.js)
 # En el portátil la batería, la red y el volumen se quedan a la vista en el dock

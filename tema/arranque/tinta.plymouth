@@ -1,0 +1,9 @@
+[Plymouth Theme]
+Name=Tinta
+Description=Una gota de tinta cae y abre el anillo del reloj de Tinta; sus puntos se encienden con el arranque.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tinta
+ScriptFile=/usr/share/plymouth/themes/tinta/tinta.script
+ConsoleLogBackgroundColor=0x0e0d10

@@ -1,0 +1,161 @@
+# Arranque de Tinta (Plymouth): sobre negro tinta cae una gota naranja; al llegar al centro abre una onda que se
+# calma y se queda como el anillo del reloj (el de la pantalla de bloqueo), y sus 48 puntitos se van encendiendo en
+# naranja según avanza el arranque. Si hace falta contraseña (disco cifrado), se pide dentro del anillo.
+# Las imágenes las dibuja construir-arranque.py a 1080 px de alto; aquí se escalan a la pantalla.
+
+Window.SetBackgroundTopColor(0.055, 0.051, 0.063);      # #0e0d10
+Window.SetBackgroundBottomColor(0.055, 0.051, 0.063);
+
+W = Window.GetWidth();
+H = Window.GetHeight();
+X0 = Window.GetX();
+Y0 = Window.GetY();
+E = H / 1080;                       # escala respecto al diseño
+CX = X0 + W / 2;
+CY = Y0 + H / 2;
+RADIO = 0.31 * 1080 * E;
+ONDAS = 24;
+PUNTOS = 48;
+
+fun escalada(nombre)
+  {
+    local.im = Image(nombre);
+    return im.Scale(im.GetWidth() * E, im.GetHeight() * E);
+  }
+
+fun centrar(sprite, im, x, y, z)
+  {
+    sprite.SetPosition(x - im.GetWidth() / 2, y - im.GetHeight() / 2, z);
+  }
+
+# ---------- Piezas ----------
+gota.im = escalada("gota.png");
+gota.sprite = Sprite(gota.im);
+gota.sprite.SetOpacity(0);
+
+# nombres «onda-00.png»…: con dígitos de texto, sin depender de cómo Plymouth pasa números a texto
+digito[0] = "0"; digito[1] = "1"; digito[2] = "2"; digito[3] = "3"; digito[4] = "4";
+digito[5] = "5"; digito[6] = "6"; digito[7] = "7"; digito[8] = "8"; digito[9] = "9";
+for (k = 0; k < ONDAS; k++)
+  {
+    decenas = Math.Int(k / 10);
+    onda[k] = escalada("onda-" + digito[decenas] + digito[k - 10 * decenas] + ".png");
+  }
+onda_sprite = Sprite(onda[0]);
+onda_sprite.SetOpacity(0);
+
+anillo.im = escalada("anillo.png");
+anillo.sprite = Sprite(anillo.im);
+centrar(anillo.sprite, anillo.im, CX, CY, 1);
+anillo.sprite.SetOpacity(0);
+
+punto_off = escalada("punto.png");
+punto_on = escalada("punto-on.png");
+for (i = 0; i < PUNTOS; i++)
+  {
+    a = -Math.Pi / 2 + i * 2 * Math.Pi / PUNTOS;
+    punto[i].x = CX + (RADIO - 20 * E) * Math.Cos(a);
+    punto[i].y = CY + (RADIO - 20 * E) * Math.Sin(a);
+    punto[i].sprite = Sprite(punto_off);
+    centrar(punto[i].sprite, punto_off, punto[i].x, punto[i].y, 3);
+    punto[i].sprite.SetOpacity(0);
+    punto[i].encendido = 0;
+  }
+
+# ---------- Animación ----------
+t = 0;                  # fotogramas (Plymouth llama a refresh ~50 veces por segundo)
+CAIDA = 32;             # la gota cae
+ONDA = CAIDA + 2 * ONDAS;
+progreso = 0;
+
+fun refresh_callback ()
+  {
+    global.t++;
+    if (t <= CAIDA)
+      {
+        k = t / CAIDA;
+        y = Y0 - 80 * E + (CY - (Y0 - 80 * E)) * k * k;     # cae acelerando
+        centrar(gota.sprite, gota.im, CX, y, 5);
+        gota.sprite.SetOpacity(Math.Min(1, t / 6));
+      }
+    else if (t <= ONDA)
+      {
+        gota.sprite.SetOpacity(0);
+        f = Math.Int((t - CAIDA - 1) / 2);
+        if (f > ONDAS - 1) f = ONDAS - 1;
+        onda_sprite.SetImage(onda[f]);
+        centrar(onda_sprite, onda[f], CX, CY, 2);
+        onda_sprite.SetOpacity(1);
+        anillo.sprite.SetOpacity((t - CAIDA) / (ONDA - CAIDA));
+      }
+    else
+      {
+        # la onda se queda como un aro naranja tenue que respira; los puntitos siguen al progreso
+        onda_sprite.SetOpacity(0.35 + 0.15 * Math.Sin(t / 18));
+        anillo.sprite.SetOpacity(1);
+        encendidos = Math.Int(progreso * PUNTOS + 0.5);
+        for (i = 0; i < PUNTOS; i++)
+          {
+            punto[i].sprite.SetOpacity(1);
+            if (i < encendidos && !punto[i].encendido)
+              {
+                punto[i].sprite.SetImage(punto_on);
+                centrar(punto[i].sprite, punto_on, punto[i].x, punto[i].y, 3);
+                punto[i].encendido = 1;
+              }
+          }
+      }
+  }
+Plymouth.SetRefreshFunction(refresh_callback);
+
+fun progreso_callback (duracion, valor)
+  {
+    if (valor > global.progreso) global.progreso = valor;
+  }
+Plymouth.SetBootProgressFunction(progreso_callback);
+
+# ---------- Contraseña (disco cifrado) ----------
+campo.im = escalada("entrada.png");
+campo.sprite = Sprite(campo.im);
+centrar(campo.sprite, campo.im, CX, CY, 20);
+campo.sprite.SetOpacity(0);
+pregunta.sprite = Sprite();
+pregunta.sprite.SetOpacity(0);
+
+fun contrasena_callback (texto, n)
+  {
+    campo.sprite.SetOpacity(1);
+    if (texto == "") texto = "Contraseña";
+    pregunta.im = Image.Text(texto, 0.725, 0.694, 0.659);
+    pregunta.sprite.SetImage(pregunta.im);
+    centrar(pregunta.sprite, pregunta.im, CX, CY - 44 * E, 21);
+    pregunta.sprite.SetOpacity(1);
+    for (i = 0; i < 32; i++)
+      {
+        if (!bala[i].sprite)
+          {
+            bala[i].sprite = Sprite(punto_on);
+            centrar(bala[i].sprite, punto_on, CX - 120 * E + i * 16 * E, CY, 21);
+          }
+        if (i < n && i < 15) bala[i].sprite.SetOpacity(1); else bala[i].sprite.SetOpacity(0);
+      }
+  }
+Plymouth.SetDisplayPasswordFunction(contrasena_callback);
+
+fun normal_callback ()
+  {
+    campo.sprite.SetOpacity(0);
+    pregunta.sprite.SetOpacity(0);
+    for (i = 0; bala[i].sprite; i++) bala[i].sprite.SetOpacity(0);
+  }
+Plymouth.SetDisplayNormalFunction(normal_callback);
+
+# ---------- Mensajes (p. ej. comprobación del disco) ----------
+mensaje.sprite = Sprite();
+fun mensaje_callback (texto)
+  {
+    mensaje.im = Image.Text(texto, 0.725, 0.694, 0.659);
+    mensaje.sprite.SetImage(mensaje.im);
+    centrar(mensaje.sprite, mensaje.im, CX, CY + RADIO + 60 * E, 10);
+  }
+Plymouth.SetMessageFunction(mensaje_callback);
