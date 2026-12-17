@@ -53,6 +53,13 @@ Convive con otro escritorio (ESTACIÓN) gracias a un selector que cambia entre l
   bajo la fecha, encima de las ventanas y sin capturar clics. Es un módulo `org.kde.plasma.workspace.osd` propio que
   solo ve plasmashell (`QML_IMPORT_PATH` en `~/.config/systemd/user/plasma-plasmashell.service.d/tinta-osd.conf`);
   borrando ese archivo vuelve el aviso de Plasma.
+- **Pantalla de bloqueo** (`tema/bloqueo/`): la de Plasma con el reloj cambiado por el anillo del reloj lateral, entero
+  y en el centro (12 horas por vuelta, arco naranja hasta ahora, marcas encendidas), con la hora y la fecha dentro y un
+  velo de tinta para leerse sobre fondos claros; al pedir la contraseña, el anillo la enmarca. El instalador copia el
+  bloqueo de la versión de Plasma instalada y solo cambia el reloj (`adaptar-bloqueo.py`), en un paquete de shell
+  `org.tinta.desktop` que solo lleva el bloqueo; KWin lo usa por `PLASMA_DEFAULT_SHELL` (drop-in
+  `plasma-kwin_wayland.service.d/tinta-bloqueo.conf`, desde el siguiente inicio de sesión). Probarlo sin bloquear:
+  `/usr/lib/kscreenlocker_greet --testing --shell org.tinta.desktop`.
 - **Disposición** (`tema/disposicion.js`): Cima arriba, avisos y reloj en el borde derecho, el Riel (dock vertical) en el
   borde izquierdo, con la columna de minimizadas pegada a él, y copia del Riel oculta en el otro monitor.
 

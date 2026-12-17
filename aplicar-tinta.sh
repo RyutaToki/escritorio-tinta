@@ -212,6 +212,8 @@ tema/apagado/instalar-apagado.sh
 tema/fondo/instalar-fondo.sh
 # Aviso de volumen, brillo… en el anillo del reloj (lo carga plasmashell al reiniciarse, más abajo)
 tema/osd/instalar-osd.sh
+# Pantalla de bloqueo con el anillo del reloj en el centro (se nota desde el siguiente inicio de sesión)
+tema/bloqueo/instalar-bloqueo.sh
 # Disposición
 DISP=$(cat tema/disposicion.js)
 # En el portátil la batería, la red y el volumen se quedan a la vista en el dock
